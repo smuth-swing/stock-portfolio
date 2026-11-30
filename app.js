@@ -11109,15 +11109,6 @@ async function importLsTrades() {
 
             
 
-<<<<<<< HEAD
-                        // 패널 접기 & 결과 지우기
-            const importBody = document.getElementById('broker-import-body') || document.getElementById('ls-import-body');
-            const importChevron = document.getElementById('broker-import-chevron') || document.getElementById('ls-import-chevron');
-            if (importBody) importBody.style.display = 'none';
-            if (importChevron) importChevron.textContent = '▼ 펼치기';
-            
-            const tradesResult = document.getElementById('ls-trades-result');
-=======
             // 패널 접기 & 결과 지우기 (broker-import 및 ls-import 안전 대응)
             const importBody = document.getElementById('broker-import-body') || document.getElementById('ls-import-body');
             const importChevron = document.getElementById('broker-import-chevron') || document.getElementById('ls-import-chevron');
@@ -11125,7 +11116,6 @@ async function importLsTrades() {
 
             if (importBody) importBody.style.display = 'none';
             if (importChevron) importChevron.textContent = '▼ 펼치기';
->>>>>>> main
             if (tradesResult) tradesResult.style.display = 'none';
             lsImportData = [];
 
