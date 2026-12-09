@@ -1,5 +1,9 @@
 ﻿{
+<<<<<<< HEAD
     "timestamp":  "2026-12-03T20:30:12.7835112+09:00",
+=======
+    "timestamp":  "2026-12-09T20:18:11.2769599+09:00",
+>>>>>>> main
     "computer":  "DESKTOP-G7F107R",
     "os":  {
                "product":  "Windows 10 Pro",
@@ -10,9 +14,15 @@
     "storage":  {
                     "C":  {
                               "health":  "Healthy",
+<<<<<<< HEAD
                               "freeGB":  97.4,
                               "totalGB":  237.5,
                               "freePercent":  41
+=======
+                              "freeGB":  97.7,
+                              "totalGB":  237.5,
+                              "freePercent":  41.1
+>>>>>>> main
                           },
                     "F":  {
                               "health":  "Healthy",
@@ -22,12 +32,18 @@
                           }
                 },
     "performance":  {
+<<<<<<< HEAD
                         "cpuPercent":  28.4,
                         "availableMemoryMB":  7793
+=======
+                        "cpuPercent":  31.1,
+                        "availableMemoryMB":  4229
+>>>>>>> main
                     },
     "services":  [
                      {
                          "url":  "http://127.0.0.1:5000/",
+<<<<<<< HEAD
                          "ok":  true,
                          "status":  200,
                          "ms":  96.7
@@ -37,12 +53,29 @@
                          "ok":  true,
                          "status":  200,
                          "ms":  20.4
+=======
+                         "ok":  false,
+                         "status":  null,
+                         "ms":  2089.4,
+                         "error":  "원격 서버에 연결할 수 없습니다."
+                     },
+                     {
+                         "url":  "http://127.0.0.1:5000/api/onedrive-status",
+                         "ok":  false,
+                         "status":  null,
+                         "ms":  2044.1,
+                         "error":  "원격 서버에 연결할 수 없습니다."
+>>>>>>> main
                      },
                      {
                          "url":  "http://127.0.0.1:8000/",
                          "ok":  true,
                          "status":  200,
+<<<<<<< HEAD
                          "ms":  111.6
+=======
+                         "ms":  136.3
+>>>>>>> main
                      }
                  ],
     "startup":  [
@@ -66,22 +99,38 @@
                  {
                      "name":  "server_health.log",
                      "sizeMB":  0.2,
+<<<<<<< HEAD
                      "lastWrite":  "2026-11-30T22:55:19.8402674+09:00"
+=======
+                     "lastWrite":  "2026-12-09T20:18:18.0470325+09:00"
+>>>>>>> main
                  },
                  {
                      "name":  "resume_log.txt",
                      "sizeMB":  0.1,
+<<<<<<< HEAD
                      "lastWrite":  "2026-12-03T20:26:05.0191719+09:00"
+=======
+                     "lastWrite":  "2026-12-09T20:11:13.3142077+09:00"
+>>>>>>> main
                  },
                  {
                      "name":  "upload_log.txt",
                      "sizeMB":  0,
+<<<<<<< HEAD
                      "lastWrite":  "2026-12-03T20:25:58.8248406+09:00"
+=======
+                     "lastWrite":  "2026-12-09T20:18:17.1526656+09:00"
+>>>>>>> main
                  },
                  {
                      "name":  "restart_log.txt",
                      "sizeMB":  0.1,
+<<<<<<< HEAD
                      "lastWrite":  "2026-11-30T21:10:19.7566760+09:00"
+=======
+                     "lastWrite":  "2026-12-09T20:18:17.1526656+09:00"
+>>>>>>> main
                  }
              ],
     "backup":  [
