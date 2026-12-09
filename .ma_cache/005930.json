@@ -1,5 +1,9 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 {"date": "2026-11-11", "data": {"rsi_day": 42.99, "high_1w": 213500.0, "low_1w": 179200.0, "rsi_week": 41.88, "ma120_week": 132500.83333333334, "rsi_month": 56.0, "current": 207000.0, "ma5_month": 243900.0, "ma5_month_next": 232800.0}}
 =======
 {"date": "2026-11-12", "data": {"rsi_day": 43.11, "high_1w": 214000.0, "low_1w": 179200.0, "rsi_week": 41.88, "ma120_week": 132500.83333333334, "rsi_month": 55.92, "current": 206500.0, "ma5_month": 243800.0, "ma5_month_next": 232600.0}}
+>>>>>>> main
+=======
+{"date": "2026-12-09", "data": {"rsi_day": 42.16, "high_1w": 210500.0, "low_1w": 180300.0, "rsi_week": 38.98, "ma120_week": 136034.16666666666, "rsi_month": 52.21, "current": 182400.0, "ma5_month": 224700.0, "ma5_month_next": 209180.0}}
 >>>>>>> main
