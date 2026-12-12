@@ -1,38 +1,18 @@
 ﻿{
-<<<<<<< HEAD
-<<<<<<< HEAD
-    "timestamp":  "2026-12-03T20:30:12.7835112+09:00",
-=======
-    "timestamp":  "2026-12-09T20:18:11.2769599+09:00",
->>>>>>> main
-=======
-    "timestamp":  "2026-12-11T19:15:02.2829153+09:00",
->>>>>>> main
+    "timestamp":  "2026-12-12T04:12:47.0529966+09:00",
     "computer":  "DESKTOP-G7F107R",
     "os":  {
                "product":  "Windows 10 Pro",
                "displayVersion":  "26H2",
                "build":  "26300",
-               "ubr":  10248
+               "ubr":  10251
            },
     "storage":  {
                     "C":  {
                               "health":  "Healthy",
-<<<<<<< HEAD
-<<<<<<< HEAD
-                              "freeGB":  97.4,
-                              "totalGB":  237.5,
-                              "freePercent":  41
-=======
-                              "freeGB":  97.7,
-                              "totalGB":  237.5,
-                              "freePercent":  41.1
->>>>>>> main
-=======
-                              "freeGB":  88.2,
-                              "totalGB":  237.5,
-                              "freePercent":  37.1
->>>>>>> main
+                              "freeGB":  92.2,
+                              "totalGB":  237.4,
+                              "freePercent":  38.8
                           },
                     "F":  {
                               "health":  "Healthy",
@@ -42,71 +22,27 @@
                           }
                 },
     "performance":  {
-<<<<<<< HEAD
-<<<<<<< HEAD
-                        "cpuPercent":  28.4,
-                        "availableMemoryMB":  7793
-=======
-                        "cpuPercent":  31.1,
-                        "availableMemoryMB":  4229
->>>>>>> main
-=======
-                        "cpuPercent":  26.4,
-                        "availableMemoryMB":  5895
->>>>>>> main
+                        "cpuPercent":  11,
+                        "availableMemoryMB":  7403
                     },
     "services":  [
                      {
                          "url":  "http://127.0.0.1:5000/",
-<<<<<<< HEAD
-<<<<<<< HEAD
                          "ok":  true,
                          "status":  200,
-                         "ms":  96.7
+                         "ms":  52
                      },
                      {
                          "url":  "http://127.0.0.1:5000/api/onedrive-status",
                          "ok":  true,
                          "status":  200,
-                         "ms":  20.4
-=======
-                         "ok":  false,
-                         "status":  null,
-                         "ms":  2089.4,
-                         "error":  "원격 서버에 연결할 수 없습니다."
-                     },
-                     {
-                         "url":  "http://127.0.0.1:5000/api/onedrive-status",
-                         "ok":  false,
-                         "status":  null,
-                         "ms":  2044.1,
-                         "error":  "원격 서버에 연결할 수 없습니다."
->>>>>>> main
-=======
-                         "ok":  true,
-                         "status":  200,
-                         "ms":  190.9
-                     },
-                     {
-                         "url":  "http://127.0.0.1:5000/api/onedrive-status",
-                         "ok":  true,
-                         "status":  200,
-                         "ms":  17.4
->>>>>>> main
+                         "ms":  14.1
                      },
                      {
                          "url":  "http://127.0.0.1:8000/",
                          "ok":  true,
                          "status":  200,
-<<<<<<< HEAD
-<<<<<<< HEAD
-                         "ms":  111.6
-=======
-                         "ms":  136.3
->>>>>>> main
-=======
-                         "ms":  111.7
->>>>>>> main
+                         "ms":  104.4
                      }
                  ],
     "startup":  [
@@ -130,55 +66,22 @@
                  {
                      "name":  "server_health.log",
                      "sizeMB":  0.2,
-<<<<<<< HEAD
-<<<<<<< HEAD
-                     "lastWrite":  "2026-11-30T22:55:19.8402674+09:00"
-=======
-                     "lastWrite":  "2026-12-09T20:18:18.0470325+09:00"
->>>>>>> main
-=======
-                     "lastWrite":  "2026-12-10T22:55:19.8116075+09:00"
->>>>>>> main
+                     "lastWrite":  "2026-12-12T03:12:36.7629977+09:00"
                  },
                  {
                      "name":  "resume_log.txt",
                      "sizeMB":  0.1,
-<<<<<<< HEAD
-<<<<<<< HEAD
-                     "lastWrite":  "2026-12-03T20:26:05.0191719+09:00"
-=======
-                     "lastWrite":  "2026-12-09T20:11:13.3142077+09:00"
->>>>>>> main
-                 },
-                 {
-                     "name":  "upload_log.txt",
-                     "sizeMB":  0,
-<<<<<<< HEAD
-                     "lastWrite":  "2026-12-03T20:25:58.8248406+09:00"
-=======
-                     "lastWrite":  "2026-12-09T20:18:17.1526656+09:00"
->>>>>>> main
-=======
-                     "lastWrite":  "2026-12-11T19:12:09.3749364+09:00"
+                     "lastWrite":  "2026-12-12T04:11:27.6836370+09:00"
                  },
                  {
                      "name":  "upload_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-11T19:12:05.4005850+09:00"
->>>>>>> main
+                     "lastWrite":  "2026-12-12T04:11:16.8974228+09:00"
                  },
                  {
                      "name":  "restart_log.txt",
                      "sizeMB":  0.1,
-<<<<<<< HEAD
-<<<<<<< HEAD
-                     "lastWrite":  "2026-11-30T21:10:19.7566760+09:00"
-=======
-                     "lastWrite":  "2026-12-09T20:18:17.1526656+09:00"
->>>>>>> main
-=======
-                     "lastWrite":  "2026-12-10T21:10:26.5724039+09:00"
->>>>>>> main
+                     "lastWrite":  "2026-12-11T21:10:20.0387141+09:00"
                  }
              ],
     "backup":  [
@@ -191,8 +94,8 @@
                    {
                        "source":  "C:\\Users\\zerod\\.antigravity\\주식 포트폴리오 관리",
                        "destination":  "F:\\Windows11_Backup_2026-10-05\\DailyMirror\\PortfolioProject",
-                       "robocopyCode":  11,
-                       "ok":  false
+                       "robocopyCode":  3,
+                       "ok":  true
                    }
                ]
 }
