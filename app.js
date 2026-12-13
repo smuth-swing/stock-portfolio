@@ -9884,9 +9884,109 @@ function switchBrokerTab(broker) {
 
 
 
+function getKiwoomAccountDisplayName(accountNo) {
+
+    const acntKey = String(accountNo || '').trim();
+
+    if (kiwoomConfigData && kiwoomConfigData.accounts && kiwoomConfigData.accounts[acntKey]) {
+
+        return kiwoomConfigData.accounts[acntKey].name || acntKey;
+
+    }
+
+    return acntKey;
+
+}
+
+
+
+function getSelectedKiwoomAccounts() {
+
+    return Array.from(document.querySelectorAll('.kiwoom-account-cb:checked'))
+
+        .map(cb => cb.value)
+
+        .filter(Boolean);
+
+}
+
+
+
+function syncKiwoomAccountSelectionUI() {
+
+    const cbs = Array.from(document.querySelectorAll('.kiwoom-account-cb'));
+
+    cbs.forEach(cb => {
+
+        const chip = cb.closest('.kiwoom-account-chip');
+
+        if (chip) {
+
+            chip.classList.toggle('selected', cb.checked);
+
+        }
+
+    });
+
+    const selectAll = document.getElementById('kiwoom-select-all');
+
+    if (selectAll) {
+
+        const checkedCount = cbs.filter(cb => cb.checked).length;
+
+        selectAll.checked = cbs.length > 0 && checkedCount === cbs.length;
+
+        selectAll.indeterminate = checkedCount > 0 && checkedCount < cbs.length;
+
+    }
+
+}
+
+
+
+function toggleAllKiwoomAccounts(checked) {
+
+    const cbs = document.querySelectorAll('.kiwoom-account-cb');
+
+    cbs.forEach(cb => {
+
+        cb.checked = checked;
+
+    });
+
+    syncKiwoomAccountSelectionUI();
+
+}
+
+
+
 async function initKiwoomImportPanel() {
 
     setKiwoomDateRange(0);
+
+    const container = document.getElementById('kiwoom-account-checkboxes');
+
+    const prevChecked = new Set(getSelectedKiwoomAccounts());
+
+    const hadRenderedConfig = container && container.dataset.loadedFromConfig === '1';
+
+    if (container && !container.dataset.listenerBound) {
+
+        container.addEventListener('change', (e) => {
+
+            if (e.target.classList.contains('kiwoom-account-cb')) {
+
+                syncKiwoomAccountSelectionUI();
+
+            }
+
+        });
+
+        container.dataset.listenerBound = '1';
+
+    }
+
+    syncKiwoomAccountSelectionUI();
 
     try {
 
@@ -9898,31 +9998,55 @@ async function initKiwoomImportPanel() {
 
             kiwoomConfigData = data;
 
-            const select = document.getElementById('kiwoom-account-select');
+            const countEl = document.getElementById('kiwoom-account-count');
 
-            if (select && data.accounts) {
+            if (container && data.accounts) {
 
-                select.innerHTML = '';
+                const entries = Object.entries(data.accounts);
 
-                for (const [acnt, info] of Object.entries(data.accounts)) {
+                if (countEl) countEl.textContent = String(entries.length);
 
-                    const opt = document.createElement('option');
+                container.innerHTML = '';
 
-                    opt.value = acnt;
+                entries.forEach(([acnt, info], index) => {
+
+                    const isChecked = hadRenderedConfig
+
+                        ? prevChecked.has(acnt)
+
+                        : (data.default_account ? acnt === data.default_account : index === 0);
 
                     const status = info.has_secret ? '✅' : '⚠️ 키 미입력';
 
-                    opt.textContent = `${info.name} [${status}]`;
+                    const chip = document.createElement('label');
 
-                    select.appendChild(opt);
+                    chip.className = `kiwoom-account-chip${isChecked ? ' selected' : ''}`;
 
-                }
+                    const cb = document.createElement('input');
 
-                if (data.default_account) {
+                    cb.type = 'checkbox';
 
-                    select.value = data.default_account;
+                    cb.className = 'kiwoom-account-cb';
 
-                }
+                    cb.value = acnt;
+
+                    cb.checked = isChecked;
+
+                    const span = document.createElement('span');
+
+                    span.textContent = `${info.name} [${status}]`;
+
+                    chip.appendChild(cb);
+
+                    chip.appendChild(span);
+
+                    container.appendChild(chip);
+
+                });
+
+                container.dataset.loadedFromConfig = '1';
+
+                syncKiwoomAccountSelectionUI();
 
             }
 
@@ -9964,9 +10088,7 @@ function setKiwoomDateRange(days) {
 
 async function fetchKiwoomTrades() {
 
-    const select = document.getElementById('kiwoom-account-select');
-
-    const account = select ? select.value : '';
+    const selectedAccounts = getSelectedKiwoomAccounts();
 
     const fromInput = document.getElementById('kiwoom-from-date').value;
 
@@ -9977,6 +10099,16 @@ async function fetchKiwoomTrades() {
     const msg = document.getElementById('ls-status-msg');
 
     const resultDiv = document.getElementById('ls-trades-result');
+
+
+
+    if (selectedAccounts.length === 0) {
+
+        alert('조회할 키움 계좌를 1개 이상 선택하세요.');
+
+        return;
+
+    }
 
 
 
@@ -9998,33 +10130,77 @@ async function fetchKiwoomTrades() {
 
     btn.disabled = true;
 
-    btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> 조회 중...';
+    if (msg) msg.style.display = 'none';
 
+<<<<<<< HEAD
     if (msg) msg.style.display = 'none';
 
     if (resultDiv) resultDiv.style.display = 'none';
+=======
+    if (resultDiv) resultDiv.style.display = 'none';
+
+
+
+    const combinedTrades = [];
+
+    const accountErrors = [];
+>>>>>>> main
 
 
 
     try {
 
-        const res = await fetch(`${API}/kiwoom/fetch-trades`, {
+        for (let i = 0; i < selectedAccounts.length; i++) {
 
-            method: 'POST',
+            const account = selectedAccounts[i];
 
-            headers: { 'Content-Type': 'application/json' },
+            const progressText = selectedAccounts.length > 1
 
-            body: JSON.stringify({ account, from_date: fromDate, to_date: toDate })
+                ? `조회 중... (${i + 1}/${selectedAccounts.length})`
 
-        });
+                : '조회 중...';
 
-        const data = await res.json();
+            btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> ${progressText}`;
+
+            try {
+
+                const res = await fetch(`${API}/kiwoom/fetch-trades`, {
+
+                    method: 'POST',
+
+                    headers: { 'Content-Type': 'application/json' },
+
+                    body: JSON.stringify({ account, from_date: fromDate, to_date: toDate })
+
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+
+                    const errText = data.error || '키움 체결 내역 조회 실패';
+
+                    accountErrors.push(`${getKiwoomAccountDisplayName(account)}: ${errText}`);
+
+                } else if (Array.isArray(data.trades)) {
+
+                    combinedTrades.push(...data.trades);
+
+                }
+
+            } catch (reqErr) {
+
+                accountErrors.push(`${getKiwoomAccountDisplayName(account)}: ${reqErr.message}`);
+
+            }
+
+        }
 
 
 
-        if (!res.ok || !data.success) {
+        if (accountErrors.length === selectedAccounts.length) {
 
-            const errMsg = escapeHtml(String(data.error || '키움 체결 내역 조회 실패'));
+            const errMsg = escapeHtml(accountErrors.join(' / '));
 
             if (msg) {
 
@@ -10034,6 +10210,73 @@ async function fetchKiwoomTrades() {
 
                 msg.style.border = '1px solid rgba(239, 68, 68, 0.4)';
 
+                msg.style.color = '#FCA5A5';
+
+                msg.innerHTML = `⚠️ <strong>조회 실패</strong>: ${errMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
+
+            }
+
+            return;
+
+        }
+
+
+
+        combinedTrades.sort((a, b) => {
+
+            const dCmp = String(a.date || '').localeCompare(String(b.date || ''));
+
+            if (dCmp !== 0) return dCmp;
+
+            const aCmp = String(a.account || '').localeCompare(String(b.account || ''));
+
+            if (aCmp !== 0) return aCmp;
+
+            return String(a.ordno || '').localeCompare(String(b.ordno || ''));
+
+        });
+
+
+
+        lsImportData = combinedTrades;
+
+        renderLsTradesResult(lsImportData);
+
+
+
+        if (accountErrors.length > 0 && msg) {
+
+<<<<<<< HEAD
+            const errMsg = escapeHtml(String(data.error || '키움 체결 내역 조회 실패'));
+=======
+            const warnMsg = escapeHtml(accountErrors.join(' / '));
+
+            msg.style.display = 'block';
+
+            msg.style.background = 'rgba(245, 158, 11, 0.14)';
+
+            msg.style.border = '1px solid rgba(245, 158, 11, 0.45)';
+
+            msg.style.color = '#FCD34D';
+
+            msg.innerHTML = `⚠️ <strong>일부 계좌 조회 실패</strong>: ${warnMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
+
+        }
+
+    } catch (e) {
+
+        if (msg) {
+>>>>>>> main
+
+            if (msg) {
+
+                msg.style.display = 'block';
+
+                msg.style.background = 'rgba(239, 68, 68, 0.15)';
+
+                msg.style.border = '1px solid rgba(239, 68, 68, 0.4)';
+
+<<<<<<< HEAD
                 msg.style.color = '#FCA5A5';
 
                 msg.innerHTML = `⚠️ <strong>조회 실패</strong>: ${errMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
@@ -10066,6 +10309,12 @@ async function fetchKiwoomTrades() {
 
         }
 
+=======
+            msg.textContent = `네트워크 오류: ${e.message}`;
+
+        }
+
+>>>>>>> main
     } finally {
 
         btn.disabled = false;
@@ -10496,6 +10745,12 @@ function renderLsTradesResult(trades, options = {}) {
             const qty = Number(trade.qty) || 0;
             const price = Number(trade.price) || 0;
             const stockName = String(trade.name || '');
+<<<<<<< HEAD
+=======
+            const accountBadge = trade.account
+                ? `<span class="kiwoom-trade-account-badge">${escapeHtml(getKiwoomAccountDisplayName(trade.account))}</span>`
+                : '';
+>>>>>>> main
 
             const computedInvestment = calculateTradeInvestment(stockName, qty, price, isSell);
             trade.investment = computedInvestment;
@@ -10507,6 +10762,10 @@ function renderLsTradesResult(trades, options = {}) {
                         선택 포함
                     </label>
                 </div>
+<<<<<<< HEAD
+=======
+                ${accountBadge}
+>>>>>>> main
                 <div class="form-grid">
                     <div class="form-group" style="margin-bottom:0;">
                         <label style="font-size:12px; margin-bottom:6px;">날짜</label>
@@ -10747,6 +11006,15 @@ function groupLsTrades() {
 
             existing.fee += Number(t.fee) || 0;
 
+<<<<<<< HEAD
+=======
+            if (existing.account && t.account && existing.account !== t.account) {
+                const accounts = new Set(String(existing.account).split(',').map(s => s.trim()).filter(Boolean));
+                accounts.add(String(t.account).trim());
+                existing.account = Array.from(accounts).join(', ');
+            }
+
+>>>>>>> main
             // 투자금: 합산 후 렌더링 시 포트폴리오 금액 고려해 다시 계산됨
             existing.investment += Number(t.investment) || 0;
 
