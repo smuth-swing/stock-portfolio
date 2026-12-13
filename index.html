@@ -6,7 +6,7 @@
     <meta name="description" content="주식 체크 리스트 전용 뷰어">
     <title>주식 체크 리스트 — 전용 뷰어</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=24">
+    <link rel="stylesheet" href="styles.css?v=25">
     <!-- Chart.js 추가 -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 </head>
@@ -300,14 +300,19 @@
                         <!-- 2. 키움증권 탭 내용 -->
                         <div id="broker-kiwoom-content" style="display:none;">
                             <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-bottom:16px;">
-                                <div class="form-group" style="margin:0; min-width:220px; flex:1;">
-                                    <label for="kiwoom-account-select">키움 계좌 (총 4개)</label>
-                                    <select id="kiwoom-account-select" style="width:100%;">
-                                        <option value="11592223">계좌 1 (11592223)</option>
-                                        <option value="63523834">계좌 2 (63523834)</option>
-                                        <option value="61574663">계좌 3 (61574663)</option>
-                                        <option value="62651446">계좌 4 (62651446)</option>
-                                    </select>
+                                <div class="form-group" style="margin:0; min-width:320px; flex:1 1 100%;">
+                                    <div class="kiwoom-account-header">
+                                        <label>키움 계좌 (총 <span id="kiwoom-account-count">4</span>개)</label>
+                                        <label class="kiwoom-select-all-label">
+                                            <input type="checkbox" id="kiwoom-select-all" onchange="toggleAllKiwoomAccounts(this.checked)"> 전체 선택
+                                        </label>
+                                    </div>
+                                    <div id="kiwoom-account-checkboxes" class="kiwoom-account-list">
+                                        <label class="kiwoom-account-chip selected"><input type="checkbox" class="kiwoom-account-cb" value="11592223" checked><span>계좌 1 (11592223)</span></label>
+                                        <label class="kiwoom-account-chip"><input type="checkbox" class="kiwoom-account-cb" value="63523834"><span>계좌 2 (63523834)</span></label>
+                                        <label class="kiwoom-account-chip"><input type="checkbox" class="kiwoom-account-cb" value="61574663"><span>계좌 3 (61574663)</span></label>
+                                        <label class="kiwoom-account-chip"><input type="checkbox" class="kiwoom-account-cb" value="62651446"><span>계좌 4 (62651446)</span></label>
+                                    </div>
                                 </div>
                                 <div class="form-group" style="margin:0;">
                                     <label for="kiwoom-from-date">시작일</label>
@@ -571,6 +576,6 @@
     </main>
 
     <div id="toast-container"></div>
-    <script src="app.js?v=36" defer></script>
+    <script src="app.js?v=38" defer></script>
 </body>
 </html>

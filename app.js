@@ -9884,9 +9884,109 @@ function switchBrokerTab(broker) {
 
 
 
+function getKiwoomAccountDisplayName(accountNo) {
+
+    const acntKey = String(accountNo || '').trim();
+
+    if (kiwoomConfigData && kiwoomConfigData.accounts && kiwoomConfigData.accounts[acntKey]) {
+
+        return kiwoomConfigData.accounts[acntKey].name || acntKey;
+
+    }
+
+    return acntKey;
+
+}
+
+
+
+function getSelectedKiwoomAccounts() {
+
+    return Array.from(document.querySelectorAll('.kiwoom-account-cb:checked'))
+
+        .map(cb => cb.value)
+
+        .filter(Boolean);
+
+}
+
+
+
+function syncKiwoomAccountSelectionUI() {
+
+    const cbs = Array.from(document.querySelectorAll('.kiwoom-account-cb'));
+
+    cbs.forEach(cb => {
+
+        const chip = cb.closest('.kiwoom-account-chip');
+
+        if (chip) {
+
+            chip.classList.toggle('selected', cb.checked);
+
+        }
+
+    });
+
+    const selectAll = document.getElementById('kiwoom-select-all');
+
+    if (selectAll) {
+
+        const checkedCount = cbs.filter(cb => cb.checked).length;
+
+        selectAll.checked = cbs.length > 0 && checkedCount === cbs.length;
+
+        selectAll.indeterminate = checkedCount > 0 && checkedCount < cbs.length;
+
+    }
+
+}
+
+
+
+function toggleAllKiwoomAccounts(checked) {
+
+    const cbs = document.querySelectorAll('.kiwoom-account-cb');
+
+    cbs.forEach(cb => {
+
+        cb.checked = checked;
+
+    });
+
+    syncKiwoomAccountSelectionUI();
+
+}
+
+
+
 async function initKiwoomImportPanel() {
 
     setKiwoomDateRange(0);
+
+    const container = document.getElementById('kiwoom-account-checkboxes');
+
+    const prevChecked = new Set(getSelectedKiwoomAccounts());
+
+    const hadRenderedConfig = container && container.dataset.loadedFromConfig === '1';
+
+    if (container && !container.dataset.listenerBound) {
+
+        container.addEventListener('change', (e) => {
+
+            if (e.target.classList.contains('kiwoom-account-cb')) {
+
+                syncKiwoomAccountSelectionUI();
+
+            }
+
+        });
+
+        container.dataset.listenerBound = '1';
+
+    }
+
+    syncKiwoomAccountSelectionUI();
 
     try {
 
@@ -9898,31 +9998,55 @@ async function initKiwoomImportPanel() {
 
             kiwoomConfigData = data;
 
-            const select = document.getElementById('kiwoom-account-select');
+            const countEl = document.getElementById('kiwoom-account-count');
 
-            if (select && data.accounts) {
+            if (container && data.accounts) {
 
-                select.innerHTML = '';
+                const entries = Object.entries(data.accounts);
 
-                for (const [acnt, info] of Object.entries(data.accounts)) {
+                if (countEl) countEl.textContent = String(entries.length);
 
-                    const opt = document.createElement('option');
+                container.innerHTML = '';
 
-                    opt.value = acnt;
+                entries.forEach(([acnt, info], index) => {
+
+                    const isChecked = hadRenderedConfig
+
+                        ? prevChecked.has(acnt)
+
+                        : (data.default_account ? acnt === data.default_account : index === 0);
 
                     const status = info.has_secret ? '✅' : '⚠️ 키 미입력';
 
-                    opt.textContent = `${info.name} [${status}]`;
+                    const chip = document.createElement('label');
 
-                    select.appendChild(opt);
+                    chip.className = `kiwoom-account-chip${isChecked ? ' selected' : ''}`;
 
-                }
+                    const cb = document.createElement('input');
 
-                if (data.default_account) {
+                    cb.type = 'checkbox';
 
-                    select.value = data.default_account;
+                    cb.className = 'kiwoom-account-cb';
 
-                }
+                    cb.value = acnt;
+
+                    cb.checked = isChecked;
+
+                    const span = document.createElement('span');
+
+                    span.textContent = `${info.name} [${status}]`;
+
+                    chip.appendChild(cb);
+
+                    chip.appendChild(span);
+
+                    container.appendChild(chip);
+
+                });
+
+                container.dataset.loadedFromConfig = '1';
+
+                syncKiwoomAccountSelectionUI();
 
             }
 
@@ -9952,9 +10076,11 @@ function setKiwoomDateRange(days) {
 
     const fromEl = document.getElementById('kiwoom-from-date');
 
-    if (toEl) toEl.value = toDate.toISOString().split('T')[0];
+    // 로컬 타임존(KST) 기준 날짜 적용 (UTC 자정 오차 방지)
 
-    if (fromEl) fromEl.value = fromDate.toISOString().split('T')[0];
+    if (toEl) toEl.value = formatLocalDate(toDate);
+
+    if (fromEl) fromEl.value = formatLocalDate(fromDate);
 
 }
 
@@ -9962,9 +10088,7 @@ function setKiwoomDateRange(days) {
 
 async function fetchKiwoomTrades() {
 
-    const select = document.getElementById('kiwoom-account-select');
-
-    const account = select ? select.value : '';
+    const selectedAccounts = getSelectedKiwoomAccounts();
 
     const fromInput = document.getElementById('kiwoom-from-date').value;
 
@@ -9975,6 +10099,16 @@ async function fetchKiwoomTrades() {
     const msg = document.getElementById('ls-status-msg');
 
     const resultDiv = document.getElementById('ls-trades-result');
+
+
+
+    if (selectedAccounts.length === 0) {
+
+        alert('조회할 키움 계좌를 1개 이상 선택하세요.');
+
+        return;
+
+    }
 
 
 
@@ -9996,33 +10130,133 @@ async function fetchKiwoomTrades() {
 
     btn.disabled = true;
 
-    btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> 조회 중...';
+    if (msg) msg.style.display = 'none';
 
-    msg.style.display = 'none';
+    if (resultDiv) resultDiv.style.display = 'none';
 
-    resultDiv.style.display = 'none';
+
+
+    const combinedTrades = [];
+
+    const accountErrors = [];
 
 
 
     try {
 
-        const res = await fetch(`${API}/kiwoom/fetch-trades`, {
+        for (let i = 0; i < selectedAccounts.length; i++) {
 
-            method: 'POST',
+            const account = selectedAccounts[i];
 
-            headers: { 'Content-Type': 'application/json' },
+            const progressText = selectedAccounts.length > 1
 
-            body: JSON.stringify({ account, from_date: fromDate, to_date: toDate })
+                ? `조회 중... (${i + 1}/${selectedAccounts.length})`
+
+                : '조회 중...';
+
+            btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> ${progressText}`;
+
+            try {
+
+                const res = await fetch(`${API}/kiwoom/fetch-trades`, {
+
+                    method: 'POST',
+
+                    headers: { 'Content-Type': 'application/json' },
+
+                    body: JSON.stringify({ account, from_date: fromDate, to_date: toDate })
+
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+
+                    const errText = data.error || '키움 체결 내역 조회 실패';
+
+                    accountErrors.push(`${getKiwoomAccountDisplayName(account)}: ${errText}`);
+
+                } else if (Array.isArray(data.trades)) {
+
+                    combinedTrades.push(...data.trades);
+
+                }
+
+            } catch (reqErr) {
+
+                accountErrors.push(`${getKiwoomAccountDisplayName(account)}: ${reqErr.message}`);
+
+            }
+
+        }
+
+
+
+        if (accountErrors.length === selectedAccounts.length) {
+
+            const errMsg = escapeHtml(accountErrors.join(' / '));
+
+            if (msg) {
+
+                msg.style.display = 'block';
+
+                msg.style.background = 'rgba(239, 68, 68, 0.15)';
+
+                msg.style.border = '1px solid rgba(239, 68, 68, 0.4)';
+
+                msg.style.color = '#FCA5A5';
+
+                msg.innerHTML = `⚠️ <strong>조회 실패</strong>: ${errMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
+
+            }
+
+            return;
+
+        }
+
+
+
+        combinedTrades.sort((a, b) => {
+
+            const dCmp = String(a.date || '').localeCompare(String(b.date || ''));
+
+            if (dCmp !== 0) return dCmp;
+
+            const aCmp = String(a.account || '').localeCompare(String(b.account || ''));
+
+            if (aCmp !== 0) return aCmp;
+
+            return String(a.ordno || '').localeCompare(String(b.ordno || ''));
 
         });
 
-        const data = await res.json();
+
+
+        lsImportData = combinedTrades;
+
+        renderLsTradesResult(lsImportData);
 
 
 
-        if (!res.ok || !data.success) {
+        if (accountErrors.length > 0 && msg) {
 
-            let errMsg = data.error || '키움 체결 내역 조회 실패';
+            const warnMsg = escapeHtml(accountErrors.join(' / '));
+
+            msg.style.display = 'block';
+
+            msg.style.background = 'rgba(245, 158, 11, 0.14)';
+
+            msg.style.border = '1px solid rgba(245, 158, 11, 0.45)';
+
+            msg.style.color = '#FCD34D';
+
+            msg.innerHTML = `⚠️ <strong>일부 계좌 조회 실패</strong>: ${warnMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
+
+        }
+
+    } catch (e) {
+
+        if (msg) {
 
             msg.style.display = 'block';
 
@@ -10032,29 +10266,9 @@ async function fetchKiwoomTrades() {
 
             msg.style.color = '#FCA5A5';
 
-            msg.innerHTML = `⚠️ <strong>조회 실패</strong>: ${errMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
-
-            return;
+            msg.textContent = `네트워크 오류: ${e.message}`;
 
         }
-
-
-
-        lsImportData = data.trades || [];
-
-        renderLsTradesResult(lsImportData);
-
-    } catch (e) {
-
-        msg.style.display = 'block';
-
-        msg.style.background = 'rgba(239, 68, 68, 0.15)';
-
-        msg.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-
-        msg.style.color = '#FCA5A5';
-
-        msg.textContent = `네트워크 오류: ${e.message}`;
 
     } finally {
 
@@ -10180,7 +10394,10 @@ async function importActiveBrokerTrades() {
 
 
 
-async function importKiwoomTrades() {
+/**
+ * 선택된 증권사 거래내역 카드에서 사용자가 수정한 입력값을 반영하여 반환
+ */
+function collectSelectedImportTrades() {
 
     const selectedIndices = Array.from(document.querySelectorAll('.ls-trade-cb'))
 
@@ -10188,9 +10405,68 @@ async function importKiwoomTrades() {
 
         .map(cb => parseInt(cb.dataset.idx, 10));
 
+    return selectedIndices.map(idx => {
 
+        const trade = { ...lsImportData[idx] };
 
-    if (selectedIndices.length === 0) {
+        const dateInput = document.querySelector(`.ls-trade-date[data-idx="${idx}"]`);
+
+        if (dateInput && dateInput.value.trim() !== '') trade.date = dateInput.value.trim();
+
+        const nameInput = document.querySelector(`.ls-trade-name[data-idx="${idx}"]`);
+
+        if (nameInput && nameInput.value.trim() !== '') trade.name = nameInput.value.trim();
+
+        const qtyInput = document.querySelector(`.ls-trade-qty[data-idx="${idx}"]`);
+
+        if (qtyInput) {
+
+            const val = parseFloat(String(qtyInput.value).replace(/,/g, ''));
+
+            if (!isNaN(val)) trade.qty = val;
+
+        }
+
+        const priceInput = document.querySelector(`.ls-trade-price[data-idx="${idx}"]`);
+
+        if (priceInput) {
+
+            const val = parseFloat(String(priceInput.value).replace(/,/g, ''));
+
+            if (!isNaN(val)) trade.price = val;
+
+        }
+
+        const typeInput = document.querySelector(`.ls-trade-type[data-idx="${idx}"]`);
+
+        if (typeInput && typeInput.value.trim() !== '') trade.type = typeInput.value.trim();
+
+        // 카드 렌더링 클래스(.ls-trade-inv)와 일치시킴
+        const invInput = document.querySelector(`.ls-trade-inv[data-idx="${idx}"]`);
+
+        if (invInput) {
+
+            const val = parseFloat(String(invInput.value).replace(/,/g, ''));
+
+            if (!isNaN(val)) trade.investment = val;
+
+        }
+
+        const memoInput = document.querySelector(`.ls-trade-memo[data-idx="${idx}"]`);
+
+        trade.memo = memoInput ? memoInput.value.trim() : '';
+
+        return trade;
+
+    });
+
+}
+
+async function importKiwoomTrades() {
+
+    const tradesToSave = collectSelectedImportTrades();
+
+    if (tradesToSave.length === 0) {
 
         alert('저장할 항목을 선택하세요.');
 
@@ -10198,53 +10474,25 @@ async function importKiwoomTrades() {
 
     }
 
-
-
-    const tradesToSave = selectedIndices.map(idx => {
-
-        const trade = { ...lsImportData[idx] };
-
-        const dateInput = document.querySelector(`.ls-trade-date[data-idx="${idx}"]`);
-
-        if (dateInput && dateInput.value.trim()) trade.date = dateInput.value.trim();
-
-        const nameInput = document.querySelector(`.ls-trade-name[data-idx="${idx}"]`);
-
-        if (nameInput && nameInput.value.trim()) trade.name = nameInput.value.trim();
-
-        const qtyInput = document.querySelector(`.ls-trade-qty[data-idx="${idx}"]`);
-
-        if (qtyInput && qtyInput.value.trim()) trade.qty = parseInt(qtyInput.value.replace(/,/g, ''), 10) || 0;
-
-        const priceInput = document.querySelector(`.ls-trade-price[data-idx="${idx}"]`);
-
-        if (priceInput && priceInput.value.trim()) trade.price = parseInt(priceInput.value.replace(/,/g, ''), 10) || 0;
-
-        const typeInput = document.querySelector(`.ls-trade-type[data-idx="${idx}"]`);
-
-        if (typeInput && typeInput.value.trim()) trade.type = typeInput.value.trim();
-
-        const invInput = document.querySelector(`.ls-trade-investment[data-idx="${idx}"]`);
-
-        if (invInput && invInput.value.trim()) trade.investment = parseFloat(invInput.value.replace(/,/g, '')) || 0;
-
-        const memoInput = document.querySelector(`.ls-trade-memo[data-idx="${idx}"]`);
-
-        if (memoInput) trade.memo = memoInput.value.trim();
-
-        return trade;
-
-    });
-
-
-
     if (!confirm(`선택한 ${tradesToSave.length}건의 키움 거래내역을 매매일지에 저장하시겠습니까?`)) {
 
         return;
 
     }
 
+    const btn = document.querySelector('#ls-trades-result .btn-primary') || document.querySelector('button[onclick="importActiveBrokerTrades()"]');
 
+    const originalText = btn ? btn.textContent : '💾 선택 저장';
+
+    if (btn) {
+
+        btn.disabled = true;
+
+        btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> 저장 중';
+
+    }
+
+    const targetFile = (currentData && (currentData._filePath || currentData.file_name)) || TARGET_FILE;
 
     try {
 
@@ -10256,7 +10504,7 @@ async function importKiwoomTrades() {
 
             body: JSON.stringify({
 
-                file: currentData._filePath || currentData.file_name,
+                file: targetFile,
 
                 trades: tradesToSave
 
@@ -10268,17 +10516,25 @@ async function importKiwoomTrades() {
 
         if (res.ok && result.success) {
 
-            alert(`✅ ${result.message}`);
-
-            await loadExcel(currentData._filePath, currentData.current_sheet);
+            showToast(`✅ ${result.message || `${result.saved}건의 키움 거래가 저장되었습니다.`}`, 'success');
 
             const tradesResult = document.getElementById('ls-trades-result');
+
             if (tradesResult) tradesResult.style.display = 'none';
+
             const importBody = document.getElementById('broker-import-body') || document.getElementById('ls-import-body');
+
             const importChevron = document.getElementById('broker-import-chevron') || document.getElementById('ls-import-chevron');
+
             if (importBody) importBody.style.display = 'none';
+
             if (importChevron) importChevron.textContent = '▼ 펼치기';
+
             lsImportData = [];
+
+            refreshData(true);
+
+            fetchTradeJournalData().then(() => refreshJournalInvestment());
 
         } else {
 
@@ -10289,6 +10545,16 @@ async function importKiwoomTrades() {
     } catch (e) {
 
         alert(`네트워크 오류: ${e.message}`);
+
+    } finally {
+
+        if (btn) {
+
+            btn.disabled = false;
+
+            btn.textContent = originalText;
+
+        }
 
     }
 
@@ -10372,6 +10638,147 @@ function setLsDateRange(days) {
 
 
 
+/**
+ * 종목명·수량·단가·매매종류 기준으로 포트폴리오 맵 기반 투자금(만원) 계산
+ */
+function calculateTradeInvestment(stockName, qty, price, isSell) {
+    const baseAmount = portfolioMapCache[stockName] || 0;
+    const tradeOnes = Math.round((qty * price) / 1000000);
+    const tradeAmount = tradeOnes * 100;
+
+    if (baseAmount > 0) {
+        return isSell ? Math.max(0, baseAmount - tradeAmount) : baseAmount + tradeAmount;
+    }
+    return isSell ? 0 : tradeAmount;
+}
+
+/**
+ * 증권사(LS증권/키움증권) 거래내역 조회 결과를 공통 폼 카드 UI로 렌더링
+ */
+function renderLsTradesResult(trades, options = {}) {
+    const { isGrouped = false } = options;
+    const msg = document.getElementById('ls-status-msg');
+    const resultDiv = document.getElementById('ls-trades-result');
+    const resultCount = document.getElementById('ls-result-count');
+    const listContainer = document.getElementById('ls-trades-list');
+    const selectAll = document.getElementById('ls-select-all');
+
+    const safeTrades = Array.isArray(trades) ? trades : [];
+
+    if (safeTrades.length === 0) {
+        if (resultDiv) resultDiv.style.display = 'none';
+        if (listContainer) listContainer.innerHTML = '';
+        if (msg) {
+            msg.textContent = '해당 기간에 거래 내역이 없습니다.';
+            msg.style.background = 'rgba(255,255,255,0.05)';
+            msg.style.border = '1px solid rgba(255,255,255,0.1)';
+            msg.style.color = 'var(--text-primary)';
+            msg.style.display = 'block';
+        }
+        return;
+    }
+
+    if (msg) msg.style.display = 'none';
+    if (resultCount) {
+        resultCount.textContent = `조회 결과: ${safeTrades.length}건${isGrouped ? ' (합치기 완료)' : ''}`;
+    }
+    if (selectAll) selectAll.checked = true;
+
+    if (listContainer) {
+        listContainer.innerHTML = '';
+
+        safeTrades.forEach((trade, idx) => {
+            const div = document.createElement('div');
+            div.className = 'journal-form-container';
+            div.style.padding = '15px';
+            div.style.marginBottom = '10px';
+            div.style.position = 'relative';
+
+            const tradeType = String(trade.type || '매수');
+            const isSell = tradeType === '매도';
+            const typeColor = isSell ? '#EF4444' : '#00F2FE';
+            const qty = Number(trade.qty) || 0;
+            const price = Number(trade.price) || 0;
+            const stockName = String(trade.name || '');
+            const accountBadge = trade.account
+                ? `<span class="kiwoom-trade-account-badge">${escapeHtml(getKiwoomAccountDisplayName(trade.account))}</span>`
+                : '';
+
+            const computedInvestment = calculateTradeInvestment(stockName, qty, price, isSell);
+            trade.investment = computedInvestment;
+
+            div.innerHTML = `
+                <div style="position:absolute; right:15px; top:15px; z-index:10;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:var(--text-secondary);">
+                        <input type="checkbox" class="ls-trade-cb" data-idx="${idx}" checked style="width:16px; height:16px; accent-color:var(--gold-primary);">
+                        선택 포함
+                    </label>
+                </div>
+                ${accountBadge}
+                <div class="form-grid">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:12px; margin-bottom:6px;">날짜</label>
+                        <input type="text" class="ls-trade-date" data-idx="${idx}" value="${escapeHtml(String(trade.date || ''))}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.05); color:#fff; font-size:14px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:12px; margin-bottom:6px;">종목</label>
+                        <input type="text" class="ls-trade-name" data-idx="${idx}" value="${escapeHtml(stockName)}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:12px; margin-bottom:6px;">수량</label>
+                        <input type="number" class="ls-trade-qty" data-idx="${idx}" value="${qty}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:12px; margin-bottom:6px;">단가</label>
+                        <input type="number" class="ls-trade-price" data-idx="${idx}" value="${price}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:12px; margin-bottom:6px;">매매종류</label>
+                        <input type="text" class="ls-trade-type" data-idx="${idx}" value="${escapeHtml(tradeType)}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:${typeColor}; font-weight:bold; font-size:14px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:12px; margin-bottom:6px;">투자금(만원)</label>
+                        <input type="number" class="ls-trade-inv" data-idx="${idx}" value="${computedInvestment}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:var(--gold-light); font-weight:bold; font-size:14px;">
+                    </div>
+                </div>
+            `;
+            listContainer.appendChild(div);
+        });
+
+        // oninput 단일 위임 핸들러로 중복 리스너 방지 및 합치기 이후에도 동적 재계산 유지
+        listContainer.oninput = (e) => {
+            if (
+                e.target.classList.contains('ls-trade-qty') ||
+                e.target.classList.contains('ls-trade-price') ||
+                e.target.classList.contains('ls-trade-name') ||
+                e.target.classList.contains('ls-trade-type')
+            ) {
+                const idx = e.target.dataset.idx;
+                const qtyInput = listContainer.querySelector(`.ls-trade-qty[data-idx="${idx}"]`);
+                const priceInput = listContainer.querySelector(`.ls-trade-price[data-idx="${idx}"]`);
+                const nameInput = listContainer.querySelector(`.ls-trade-name[data-idx="${idx}"]`);
+                const typeInput = listContainer.querySelector(`.ls-trade-type[data-idx="${idx}"]`);
+                const invInput = listContainer.querySelector(`.ls-trade-inv[data-idx="${idx}"]`);
+
+                if (qtyInput && priceInput && nameInput && typeInput && invInput) {
+                    const qty = parseFloat(qtyInput.value) || 0;
+                    const price = parseFloat(priceInput.value) || 0;
+                    const stockName = nameInput.value.trim();
+                    const isSell = typeInput.value.trim() === '매도';
+
+                    if (e.target === typeInput) {
+                        typeInput.style.color = isSell ? '#EF4444' : '#00F2FE';
+                    }
+
+                    invInput.value = calculateTradeInvestment(stockName, qty, price, isSell);
+                }
+            }
+        };
+    }
+
+    if (resultDiv) resultDiv.style.display = 'block';
+}
+
 async function fetchLsTrades() {
 
     const fromInput = document.getElementById('ls-from-date').value;
@@ -10384,10 +10791,6 @@ async function fetchLsTrades() {
 
     const resultDiv = document.getElementById('ls-trades-result');
 
-    const tbody = document.getElementById('ls-trades-tbody');
-
-    
-
     if (!fromInput || !toInput) {
 
         alert('시작일과 종료일을 선택하세요.');
@@ -10396,23 +10799,17 @@ async function fetchLsTrades() {
 
     }
 
-    
-
     const fromDate = fromInput.replace(/-/g, '');
 
     const toDate = toInput.replace(/-/g, '');
-
-    
 
     btn.disabled = true;
 
     btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> 조회 중';
 
-    msg.style.display = 'none';
+    if (msg) msg.style.display = 'none';
 
-    resultDiv.style.display = 'none';
-
-    
+    if (resultDiv) resultDiv.style.display = 'none';
 
     try {
 
@@ -10426,281 +10823,47 @@ async function fetchLsTrades() {
 
         });
 
-        
-
         const result = await res.json();
-
-        
 
         if (res.ok && result.success) {
 
-            lsImportData = result.trades;
+            lsImportData = result.trades || [];
 
-            
-
-            if (lsImportData.length === 0) {
-
-                msg.textContent = '해당 기간에 거래 내역이 없습니다.';
-
-                msg.style.backgroundColor = 'rgba(255,255,255,0.05)';
-
-                msg.style.color = 'var(--text-primary)';
-
-                msg.style.display = 'block';
-
-            } else {
-
-                document.getElementById('ls-result-count').textContent = `조회 결과: ${lsImportData.length}건`;
-
-                
-
-                // 폼 그리드 리스트로 렌더링
-
-                const listContainer = document.getElementById('ls-trades-list');
-
-                if (listContainer) listContainer.innerHTML = '';
-
-                lsImportData.forEach((trade, idx) => {
-
-                    const div = document.createElement('div');
-
-                    div.className = 'journal-form-container';
-
-                    div.style.padding = '15px';
-
-                    div.style.marginBottom = '10px';
-
-                    div.style.position = 'relative';
-
-                    
-
-                    const isSell = trade.type === '매도';
-
-                    const typeColor = isSell ? '#EF4444' : '#00F2FE';
-
-                    
-
-                    // 투자금 백만원 단위 반올림 및 기존 포트폴리오 금액 반영 계산
-
-                    const baseAmount = portfolioMapCache[trade.name] || 0;
-
-                    const tradeOnes = Math.round((trade.qty * trade.price) / 1000000);
-
-                    const tradeAmount = tradeOnes * 100;
-
-                    
-
-                    let computedInvestment = tradeAmount;
-
-                    if (baseAmount > 0) {
-
-                        if (isSell) {
-
-                            computedInvestment = Math.max(0, baseAmount - tradeAmount);
-
-                        } else {
-
-                            computedInvestment = baseAmount + tradeAmount;
-
-                        }
-
-                    } else if (isSell) {
-
-                        computedInvestment = 0;
-
-                    }
-
-                    // 서버로 보낼 때 사용할 투자금으로 갱신
-
-                    trade.investment = computedInvestment;
-
-                    
-
-                    div.innerHTML = `
-
-                        <div style="position:absolute; right:15px; top:15px; z-index:10;">
-
-                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:var(--text-secondary);">
-
-                                <input type="checkbox" class="ls-trade-cb" data-idx="${idx}" checked style="width:16px; height:16px; accent-color:var(--gold-primary);">
-
-                                선택 포함
-
-                            </label>
-
-                        </div>
-
-                        <div class="form-grid">
-
-                            <div class="form-group" style="margin-bottom:0;">
-
-                                <label style="font-size:12px; margin-bottom:6px;">날짜</label>
-
-                                <input type="text" class="ls-trade-date" data-idx="${idx}" value="${trade.date}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.05); color:#fff; font-size:14px;">
-
-                            </div>
-
-                            <div class="form-group" style="margin-bottom:0;">
-
-                                <label style="font-size:12px; margin-bottom:6px;">종목</label>
-
-                                <input type="text" class="ls-trade-name" data-idx="${idx}" value="${trade.name}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
-
-                            </div>
-
-                            <div class="form-group" style="margin-bottom:0;">
-
-                                <label style="font-size:12px; margin-bottom:6px;">수량</label>
-
-                                <input type="number" class="ls-trade-qty" data-idx="${idx}" value="${trade.qty}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
-
-                            </div>
-
-                            <div class="form-group" style="margin-bottom:0;">
-
-                                <label style="font-size:12px; margin-bottom:6px;">단가</label>
-
-                                <input type="number" class="ls-trade-price" data-idx="${idx}" value="${trade.price}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
-
-                            </div>
-
-                            <div class="form-group" style="margin-bottom:0;">
-
-                                <label style="font-size:12px; margin-bottom:6px;">매매종류</label>
-
-                                <input type="text" class="ls-trade-type" data-idx="${idx}" value="${trade.type}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:${typeColor}; font-weight:bold; font-size:14px;">
-
-                            </div>
-
-                            <div class="form-group" style="margin-bottom:0;">
-
-                                <label style="font-size:12px; margin-bottom:6px;">투자금(만원)</label>
-
-                                <input type="number" class="ls-trade-inv" data-idx="${idx}" value="${trade.investment}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:var(--gold-light); font-weight:bold; font-size:14px;">
-
-                            </div>
-
-                        </div>
-
-                    `;
-
-                    if (listContainer) listContainer.appendChild(div);
-
-                });
-
-                
-
-                // 이벤트 위임을 통한 동적 투자금 재계산
-
-                if (listContainer) {
-
-                    // 이전 리스너 방지를 위해 클론
-
-                    const newContainer = listContainer.cloneNode(true);
-
-                    listContainer.parentNode.replaceChild(newContainer, listContainer);
-
-                    
-
-                    newContainer.addEventListener('input', (e) => {
-
-                        if (e.target.classList.contains('ls-trade-qty') || e.target.classList.contains('ls-trade-price') || e.target.classList.contains('ls-trade-name') || e.target.classList.contains('ls-trade-type')) {
-
-                            const idx = e.target.dataset.idx;
-
-                            const qtyInput = document.querySelector(`.ls-trade-qty[data-idx="${idx}"]`);
-
-                            const priceInput = document.querySelector(`.ls-trade-price[data-idx="${idx}"]`);
-
-                            const nameInput = document.querySelector(`.ls-trade-name[data-idx="${idx}"]`);
-
-                            const typeInput = document.querySelector(`.ls-trade-type[data-idx="${idx}"]`);
-
-                            const invInput = document.querySelector(`.ls-trade-inv[data-idx="${idx}"]`);
-
-                            
-
-                            if (qtyInput && priceInput && nameInput && typeInput && invInput) {
-
-                                const qty = parseFloat(qtyInput.value) || 0;
-
-                                const price = parseFloat(priceInput.value) || 0;
-
-                                const stockName = nameInput.value.trim();
-
-                                const isSell = typeInput.value.trim() === '매도';
-
-                                
-
-                                const baseAmount = portfolioMapCache[stockName] || 0;
-
-                                const tradeOnes = Math.round((qty * price) / 1000000);
-
-                                const tradeAmount = tradeOnes * 100;
-
-                                
-
-                                let computedInvestment = tradeAmount;
-
-                                if (baseAmount > 0) {
-
-                                    if (isSell) {
-
-                                        computedInvestment = Math.max(0, baseAmount - tradeAmount);
-
-                                    } else {
-
-                                        computedInvestment = baseAmount + tradeAmount;
-
-                                    }
-
-                                } else if (isSell) {
-
-                                    computedInvestment = 0;
-
-                                }
-
-                                
-
-                                invInput.value = computedInvestment;
-
-                            }
-
-                        }
-
-                    });
-
-                }
-
-
-
-                
-
-                resultDiv.style.display = 'block';
-
-            }
+            renderLsTradesResult(lsImportData);
 
         } else {
 
-            msg.textContent = `조회 실패: ${result.error || '알 수 없는 오류'}`;
+            if (msg) {
 
-            msg.style.backgroundColor = 'rgba(239,68,68,0.1)';
+                msg.textContent = `조회 실패: ${result.error || '알 수 없는 오류'}`;
+
+                msg.style.background = 'rgba(239,68,68,0.1)';
+
+                msg.style.border = '1px solid rgba(239,68,68,0.3)';
+
+                msg.style.color = '#EF4444';
+
+                msg.style.display = 'block';
+
+            }
+
+        }
+
+    } catch (e) {
+
+        if (msg) {
+
+            msg.textContent = `서버 연결 오류: ${e.message}`;
+
+            msg.style.background = 'rgba(239,68,68,0.1)';
+
+            msg.style.border = '1px solid rgba(239,68,68,0.3)';
 
             msg.style.color = '#EF4444';
 
             msg.style.display = 'block';
 
         }
-
-    } catch (e) {
-
-        msg.textContent = `서버 연결 오류: ${e.message}`;
-
-        msg.style.backgroundColor = 'rgba(239,68,68,0.1)';
-
-        msg.style.color = '#EF4444';
-
-        msg.style.display = 'block';
 
     } finally {
 
@@ -10711,8 +10874,6 @@ async function fetchLsTrades() {
     }
 
 }
-
-
 
 function lsToggleAll(checked) {
 
@@ -10726,21 +10887,20 @@ function lsToggleAll(checked) {
 
 }
 
-
-
 function groupLsTrades() {
 
     if (!lsImportData || lsImportData.length === 0) return;
 
-    
-
-    // 현재 입력되어 있는 값들을(수량, 가격 등) 먼저 lsImportData에 임시 반영
-
+    // 현재 입력되어 있는 값들을(날짜, 수량, 가격 등) 먼저 lsImportData에 임시 반영
     const cbs = document.querySelectorAll('.ls-trade-cb');
 
     cbs.forEach(cb => {
 
         const idx = parseInt(cb.dataset.idx, 10);
+
+        if (!lsImportData[idx]) return;
+
+        const dateInput = document.querySelector(`.ls-trade-date[data-idx="${idx}"]`);
 
         const qtyInput = document.querySelector(`.ls-trade-qty[data-idx="${idx}"]`);
 
@@ -10752,7 +10912,7 @@ function groupLsTrades() {
 
         const invInput = document.querySelector(`.ls-trade-inv[data-idx="${idx}"]`);
 
-        
+        if (dateInput && dateInput.value.trim() !== '') lsImportData[idx].date = dateInput.value.trim();
 
         if (qtyInput) lsImportData[idx].qty = parseFloat(qtyInput.value) || 0;
 
@@ -10766,217 +10926,73 @@ function groupLsTrades() {
 
     });
 
-
-
     const grouped = new Map();
-
-    
 
     lsImportData.forEach(t => {
 
-        const key = `${t.date}_${t.ticker}_${t.type}`;
+        const key = `${t.date}_${t.ticker || t.name}_${t.type}`;
 
         if (!grouped.has(key)) {
 
-            grouped.set(key, { ...t });
+            grouped.set(key, {
+                ...t,
+                qty: Number(t.qty) || 0,
+                price: Number(t.price) || 0,
+                amount: Number(t.amount) || 0,
+                fee: Number(t.fee) || 0,
+                investment: Number(t.investment) || 0
+            });
 
         } else {
 
             const existing = grouped.get(key);
 
-            existing.qty += t.qty;
+            existing.qty += Number(t.qty) || 0;
 
-            existing.price = Math.max(existing.price, t.price);
+            existing.price = Math.max(existing.price, Number(t.price) || 0);
 
-            existing.amount += t.amount;
+            existing.amount += Number(t.amount) || 0;
 
-            existing.fee += t.fee;
+            existing.fee += Number(t.fee) || 0;
 
-            
+            if (existing.account && t.account && existing.account !== t.account) {
+                const accounts = new Set(String(existing.account).split(',').map(s => s.trim()).filter(Boolean));
+                accounts.add(String(t.account).trim());
+                existing.account = Array.from(accounts).join(', ');
+            }
 
-            // 투자금: 단순히 합치기 (나중에 랜더링시 포트폴리오 금액 고려해 다시 계산됨)
-
-            existing.investment += t.investment;
+            // 투자금: 합산 후 렌더링 시 포트폴리오 금액 고려해 다시 계산됨
+            existing.investment += Number(t.investment) || 0;
 
         }
 
     });
 
-
-
     const result = Array.from(grouped.values());
 
     result.sort((a, b) => {
 
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (a.date !== b.date) return String(a.date).localeCompare(String(b.date));
 
-        if (a.name !== b.name) return a.name.localeCompare(b.name);
+        if (a.name !== b.name) return String(a.name).localeCompare(String(b.name));
 
-        return a.type.localeCompare(b.type);
+        return String(a.type).localeCompare(String(b.type));
 
     });
 
-    
-
     lsImportData = result;
 
-    
-
-    // UI 다시 그리기 (기존 렌더링 로직 일부 재사용)
-
-    document.getElementById('ls-result-count').textContent = `조회 결과: ${lsImportData.length}건 (합치기 완료)`;
-
-    const listContainer = document.getElementById('ls-trades-list');
-
-    if (listContainer) {
-
-        listContainer.innerHTML = '';
-
-        lsImportData.forEach((trade, idx) => {
-
-            const div = document.createElement('div');
-
-            div.className = 'journal-form-container';
-
-            div.style.padding = '15px';
-
-            div.style.marginBottom = '10px';
-
-            div.style.position = 'relative';
-
-            
-
-            const isSell = trade.type === '매도';
-
-            const typeColor = isSell ? '#EF4444' : '#00F2FE';
-
-            
-
-            const baseAmount = portfolioMapCache[trade.name] || 0;
-
-            const tradeOnes = Math.round((trade.qty * trade.price) / 1000000);
-
-            const tradeAmount = tradeOnes * 100;
-
-            
-
-            let computedInvestment = tradeAmount;
-
-            if (baseAmount > 0) {
-
-                if (isSell) {
-
-                    computedInvestment = Math.max(0, baseAmount - tradeAmount);
-
-                } else {
-
-                    computedInvestment = baseAmount + tradeAmount;
-
-                }
-
-            } else if (isSell) {
-
-                computedInvestment = 0;
-
-            }
-
-            trade.investment = computedInvestment;
-
-            
-
-            div.innerHTML = `
-
-                <div style="position:absolute; right:15px; top:15px; z-index:10;">
-
-                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:var(--text-secondary);">
-
-                        <input type="checkbox" class="ls-trade-cb" data-idx="${idx}" checked style="width:16px; height:16px; accent-color:var(--gold-primary);">
-
-                        선택 포함
-
-                    </label>
-
-                </div>
-
-                <div class="form-grid">
-
-                    <div class="form-group" style="margin-bottom:0;">
-
-                        <label style="font-size:12px; margin-bottom:6px;">날짜</label>
-
-                        <input type="text" class="ls-trade-date" data-idx="${idx}" value="${trade.date}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.05); color:#fff; font-size:14px;">
-
-                    </div>
-
-                    <div class="form-group" style="margin-bottom:0;">
-
-                        <label style="font-size:12px; margin-bottom:6px;">종목</label>
-
-                        <input type="text" class="ls-trade-name" data-idx="${idx}" value="${trade.name}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
-
-                    </div>
-
-                    <div class="form-group" style="margin-bottom:0;">
-
-                        <label style="font-size:12px; margin-bottom:6px;">수량</label>
-
-                        <input type="number" class="ls-trade-qty" data-idx="${idx}" value="${trade.qty}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
-
-                    </div>
-
-                    <div class="form-group" style="margin-bottom:0;">
-
-                        <label style="font-size:12px; margin-bottom:6px;">단가</label>
-
-                        <input type="number" class="ls-trade-price" data-idx="${idx}" value="${trade.price}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px;">
-
-                    </div>
-
-                    <div class="form-group" style="margin-bottom:0;">
-
-                        <label style="font-size:12px; margin-bottom:6px;">매매종류</label>
-
-                        <input type="text" class="ls-trade-type" data-idx="${idx}" value="${trade.type}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:${typeColor}; font-weight:bold; font-size:14px;">
-
-                    </div>
-
-                    <div class="form-group" style="margin-bottom:0;">
-
-                        <label style="font-size:12px; margin-bottom:6px;">투자금(만원)</label>
-
-                        <input type="number" class="ls-trade-inv" data-idx="${idx}" value="${trade.investment}" style="background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:var(--gold-light); font-weight:bold; font-size:14px;">
-
-                    </div>
-
-                </div>
-
-            `;
-
-            listContainer.appendChild(div);
-
-        });
-
-    }
+    renderLsTradesResult(lsImportData, { isGrouped: true });
 
     showToast('동일한 날짜, 종목, 매매종류의 거래가 합쳐졌습니다.', 'success');
 
 }
 
-
-
 async function importLsTrades() {
 
-    // 체크된 항목 가져오기
+    const tradesToSave = collectSelectedImportTrades();
 
-    const selectedIndices = Array.from(document.querySelectorAll('.ls-trade-cb'))
-
-        .filter(cb => cb.checked)
-
-        .map(cb => parseInt(cb.dataset.idx, 10));
-
-        
-
-    if (selectedIndices.length === 0) {
+    if (tradesToSave.length === 0) {
 
         alert('저장할 항목을 선택하세요.');
 
@@ -10984,108 +11000,12 @@ async function importLsTrades() {
 
     }
 
-    
-
-    // 최신 입력값(종목명, 메모) 반영
-
-    const tradesToSave = selectedIndices.map(idx => {
-
-        const trade = { ...lsImportData[idx] };
-
-        
-
-        // 사용자가 수정한 값 반영 (0이나 빈 문자열 등도 정상 반영되도록 || 대신 조건문 처리)
-
-        const dateInput = document.querySelector(`.ls-trade-date[data-idx="${idx}"]`);
-
-        if (dateInput) {
-
-            const val = dateInput.value.trim();
-
-            if (val !== "") trade.date = val;
-
-        }
-
-        
-
-        const nameInput = document.querySelector(`.ls-trade-name[data-idx="${idx}"]`);
-
-        if (nameInput) {
-
-            const val = nameInput.value.trim();
-
-            if (val !== "") trade.name = val;
-
-        }
-
-        
-
-        const qtyInput = document.querySelector(`.ls-trade-qty[data-idx="${idx}"]`);
-
-        if (qtyInput) {
-
-            const val = parseFloat(qtyInput.value);
-
-            if (!isNaN(val)) trade.qty = val;
-
-        }
-
-        
-
-        const priceInput = document.querySelector(`.ls-trade-price[data-idx="${idx}"]`);
-
-        if (priceInput) {
-
-            const val = parseFloat(priceInput.value);
-
-            if (!isNaN(val)) trade.price = val;
-
-        }
-
-        
-
-        const typeInput = document.querySelector(`.ls-trade-type[data-idx="${idx}"]`);
-
-        if (typeInput) {
-
-            const val = typeInput.value.trim();
-
-            if (val !== "") trade.type = val;
-
-        }
-
-        
-
-        const invInput = document.querySelector(`.ls-trade-inv[data-idx="${idx}"]`);
-
-        if (invInput) {
-
-            const val = parseFloat(invInput.value);
-
-            if (!isNaN(val)) trade.investment = val;
-
-        }
-
-        
-
-        trade.memo = ''; // 메모 필드는 삭제됨
-
-        
-
-        return trade;
-
-    });
-
-    
-
     const btn = document.querySelector('#ls-trades-result .btn-primary') || document.querySelector('button[onclick="importActiveBrokerTrades()"]');
     const originalText = btn ? btn.textContent : '💾 선택 저장';
     if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> 저장 중';
     }
-
-    
 
     try {
 
@@ -11099,15 +11019,11 @@ async function importLsTrades() {
 
         });
 
-        
-
         const result = await res.json();
 
-        if (result.success) {
+        if (res.ok && result.success) {
 
             showToast(`✅ ${result.saved}건의 거래가 매매일지에 저장되었습니다.`, 'success');
-
-            
 
             // 패널 접기 & 결과 지우기 (broker-import 및 ls-import 안전 대응)
             const importBody = document.getElementById('broker-import-body') || document.getElementById('ls-import-body');
@@ -11119,17 +11035,14 @@ async function importLsTrades() {
             if (tradesResult) tradesResult.style.display = 'none';
             lsImportData = [];
 
-            
-
             // 테이블 데이터 새로고침
-
             refreshData(true);
 
             fetchTradeJournalData().then(() => refreshJournalInvestment()); // 이번달 투자 금액 자동 재계산
 
         } else {
 
-            alert(`저장 실패: ${result.error}`);
+            alert(`저장 실패: ${result.error || '알 수 없는 오류'}`);
 
         }
 
