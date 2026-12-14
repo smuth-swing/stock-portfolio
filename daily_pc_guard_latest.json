@@ -1,48 +1,48 @@
 ﻿{
-    "timestamp":  "2026-12-13T08:34:56.0184568+09:00",
+    "timestamp":  "2026-12-14T20:03:40.3592577+09:00",
     "computer":  "DESKTOP-G7F107R",
     "os":  {
                "product":  "Windows 10 Pro",
                "displayVersion":  "26H2",
                "build":  "26300",
-               "ubr":  10251
+               "ubr":  10253
            },
     "storage":  {
                     "C":  {
                               "health":  "Healthy",
-                              "freeGB":  90.3,
+                              "freeGB":  95,
                               "totalGB":  237.4,
-                              "freePercent":  38
+                              "freePercent":  40
                           },
                     "F":  {
                               "health":  "Healthy",
-                              "freeGB":  259.9,
+                              "freeGB":  269.5,
                               "totalGB":  931.5,
-                              "freePercent":  27.9
+                              "freePercent":  28.9
                           }
                 },
     "performance":  {
-                        "cpuPercent":  13.3,
-                        "availableMemoryMB":  7043
+                        "cpuPercent":  8.1,
+                        "availableMemoryMB":  7203
                     },
     "services":  [
                      {
                          "url":  "http://127.0.0.1:5000/",
                          "ok":  true,
                          "status":  200,
-                         "ms":  62.8
+                         "ms":  52
                      },
                      {
                          "url":  "http://127.0.0.1:5000/api/onedrive-status",
                          "ok":  true,
                          "status":  200,
-                         "ms":  14.6
+                         "ms":  13.5
                      },
                      {
                          "url":  "http://127.0.0.1:8000/",
                          "ok":  true,
                          "status":  200,
-                         "ms":  107.6
+                         "ms":  104.6
                      }
                  ],
     "startup":  [
@@ -65,23 +65,23 @@
     "logs":  [
                  {
                      "name":  "server_health.log",
-                     "sizeMB":  0.2,
-                     "lastWrite":  "2026-12-13T05:55:19.5432853+09:00"
+                     "sizeMB":  0.3,
+                     "lastWrite":  "2026-12-13T22:16:26.2160374+09:00"
                  },
                  {
                      "name":  "resume_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-13T08:32:23.3223779+09:00"
+                     "lastWrite":  "2026-12-14T20:01:46.2666221+09:00"
                  },
                  {
                      "name":  "upload_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-13T08:32:13.8976019+09:00"
+                     "lastWrite":  "2026-12-14T20:01:29.9427286+09:00"
                  },
                  {
                      "name":  "restart_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-12T21:10:19.1114195+09:00"
+                     "lastWrite":  "2026-12-13T22:16:36.9291314+09:00"
                  }
              ],
     "backup":  [
