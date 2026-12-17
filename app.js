@@ -10132,11 +10132,6 @@ async function fetchKiwoomTrades() {
 
     if (msg) msg.style.display = 'none';
 
-<<<<<<< HEAD
-    if (msg) msg.style.display = 'none';
-
-    if (resultDiv) resultDiv.style.display = 'none';
-=======
     if (resultDiv) resultDiv.style.display = 'none';
 
 
@@ -10144,7 +10139,6 @@ async function fetchKiwoomTrades() {
     const combinedTrades = [];
 
     const accountErrors = [];
->>>>>>> main
 
 
 
@@ -10246,9 +10240,6 @@ async function fetchKiwoomTrades() {
 
         if (accountErrors.length > 0 && msg) {
 
-<<<<<<< HEAD
-            const errMsg = escapeHtml(String(data.error || '키움 체결 내역 조회 실패'));
-=======
             const warnMsg = escapeHtml(accountErrors.join(' / '));
 
             msg.style.display = 'block';
@@ -10264,11 +10255,7 @@ async function fetchKiwoomTrades() {
         }
 
     } catch (e) {
-
         if (msg) {
->>>>>>> main
-
-            if (msg) {
 
                 msg.style.display = 'block';
 
@@ -10276,45 +10263,11 @@ async function fetchKiwoomTrades() {
 
                 msg.style.border = '1px solid rgba(239, 68, 68, 0.4)';
 
-<<<<<<< HEAD
-                msg.style.color = '#FCA5A5';
-
-                msg.innerHTML = `⚠️ <strong>조회 실패</strong>: ${errMsg} <button type="button" class="btn-ghost-sm" onclick="openKiwoomSecretModal()" style="margin-left:8px;padding:2px 8px;font-size:11px;">⚙️ Secret Key 입력하기</button>`;
-
-            }
-
-            return;
-
-        }
-
-
-
-        lsImportData = data.trades || [];
-
-        renderLsTradesResult(lsImportData);
-
-    } catch (e) {
-
-        if (msg) {
-
-            msg.style.display = 'block';
-
-            msg.style.background = 'rgba(239, 68, 68, 0.15)';
-
-            msg.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-
             msg.style.color = '#FCA5A5';
-
             msg.textContent = `네트워크 오류: ${e.message}`;
 
         }
 
-=======
-            msg.textContent = `네트워크 오류: ${e.message}`;
-
-        }
-
->>>>>>> main
     } finally {
 
         btn.disabled = false;
@@ -10745,12 +10698,9 @@ function renderLsTradesResult(trades, options = {}) {
             const qty = Number(trade.qty) || 0;
             const price = Number(trade.price) || 0;
             const stockName = String(trade.name || '');
-<<<<<<< HEAD
-=======
             const accountBadge = trade.account
                 ? `<span class="kiwoom-trade-account-badge">${escapeHtml(getKiwoomAccountDisplayName(trade.account))}</span>`
                 : '';
->>>>>>> main
 
             const computedInvestment = calculateTradeInvestment(stockName, qty, price, isSell);
             trade.investment = computedInvestment;
@@ -10762,10 +10712,7 @@ function renderLsTradesResult(trades, options = {}) {
                         선택 포함
                     </label>
                 </div>
-<<<<<<< HEAD
-=======
                 ${accountBadge}
->>>>>>> main
                 <div class="form-grid">
                     <div class="form-group" style="margin-bottom:0;">
                         <label style="font-size:12px; margin-bottom:6px;">날짜</label>
@@ -11006,15 +10953,12 @@ function groupLsTrades() {
 
             existing.fee += Number(t.fee) || 0;
 
-<<<<<<< HEAD
-=======
             if (existing.account && t.account && existing.account !== t.account) {
                 const accounts = new Set(String(existing.account).split(',').map(s => s.trim()).filter(Boolean));
                 accounts.add(String(t.account).trim());
                 existing.account = Array.from(accounts).join(', ');
             }
 
->>>>>>> main
             // 투자금: 합산 후 렌더링 시 포트폴리오 금액 고려해 다시 계산됨
             existing.investment += Number(t.investment) || 0;
 

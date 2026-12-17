@@ -1,5 +1,5 @@
 ﻿{
-    "timestamp":  "2026-12-14T20:03:40.3592577+09:00",
+    "timestamp":  "2026-12-17T13:51:35.6336550+09:00",
     "computer":  "DESKTOP-G7F107R",
     "os":  {
                "product":  "Windows 10 Pro",
@@ -10,9 +10,9 @@
     "storage":  {
                     "C":  {
                               "health":  "Healthy",
-                              "freeGB":  95,
+                              "freeGB":  92.3,
                               "totalGB":  237.4,
-                              "freePercent":  40
+                              "freePercent":  38.9
                           },
                     "F":  {
                               "health":  "Healthy",
@@ -22,27 +22,28 @@
                           }
                 },
     "performance":  {
-                        "cpuPercent":  8.1,
-                        "availableMemoryMB":  7203
+                        "cpuPercent":  19,
+                        "availableMemoryMB":  5950
                     },
     "services":  [
                      {
                          "url":  "http://127.0.0.1:5000/",
                          "ok":  true,
                          "status":  200,
-                         "ms":  52
+                         "ms":  286.6
                      },
                      {
                          "url":  "http://127.0.0.1:5000/api/onedrive-status",
                          "ok":  true,
                          "status":  200,
-                         "ms":  13.5
+                         "ms":  18.7
                      },
                      {
                          "url":  "http://127.0.0.1:8000/",
-                         "ok":  true,
-                         "status":  200,
-                         "ms":  104.6
+                         "ok":  false,
+                         "status":  null,
+                         "ms":  2079.9,
+                         "error":  "원격 서버에 연결할 수 없습니다."
                      }
                  ],
     "startup":  [
@@ -66,22 +67,22 @@
                  {
                      "name":  "server_health.log",
                      "sizeMB":  0.3,
-                     "lastWrite":  "2026-12-13T22:16:26.2160374+09:00"
+                     "lastWrite":  "2026-12-17T13:48:55.7232033+09:00"
                  },
                  {
                      "name":  "resume_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-14T20:01:46.2666221+09:00"
+                     "lastWrite":  "2026-12-17T13:46:28.6136765+09:00"
                  },
                  {
                      "name":  "upload_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-14T20:01:29.9427286+09:00"
+                     "lastWrite":  "2026-12-17T13:46:12.8754186+09:00"
                  },
                  {
                      "name":  "restart_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-13T22:16:36.9291314+09:00"
+                     "lastWrite":  "2026-12-17T13:48:53.1061595+09:00"
                  }
              ],
     "backup":  [
