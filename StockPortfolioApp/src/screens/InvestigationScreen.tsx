@@ -68,15 +68,27 @@ const getTargetPrice = (item: any) => {
 
  */
 
+/**
+ * 로컬 시간(KST 등) 기준 YYYY-MM-DD 문자열 반환
+ */
+const getLocalDateStrMobile = (date = new Date()): string => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
 const computeSignalStatusMobile = (item: any, signalData?: Record<string, any>): { hasSignal: boolean; signalType: string | null; targetDate: string; targetPrice: any; currentPrice?: number } => {
-
-  const todayStr = new Date().toISOString().split('T')[0];
-
+  const todayStr = getLocalDateStrMobile();
   const td = String(getTargetDate(item) || '');
-
   const tp = getTargetPrice(item);
-
   const numTp = tp ? Number(String(tp).replace(/,/g, '')) : 0;
+
+  // 취소선(관심 제외) 종목은 신호 대상에서 제외
+  const rawStockName = String(getStockName(item) || '');
+  if (rawStockName.includes('~~')) {
+    return { hasSignal: false, signalType: null, targetDate: td, targetPrice: tp };
+  }
 
   
 
@@ -533,17 +545,13 @@ export default function InvestigationScreen() {
     const currentItems = investigation?.data || [];
 
     const targetStockNames = currentItems
-
       .filter((item: any) => {
-
+        const rawName = String(getStockName(item) || '');
+        if (!rawName || rawName.includes('~~')) return false;
         const tp = getTargetPrice(item);
-
         return tp !== '' && Number(String(tp).replace(/,/g, '')) > 0;
-
       })
-
-      .map((item: any) => getStockName(item))
-
+      .map((item: any) => String(getStockName(item)).replace(/~~/g, '').trim())
       .filter(Boolean);
 
 
@@ -627,8 +635,7 @@ export default function InvestigationScreen() {
 
 
     // 3. 종합하여 신호 데이터 맵 생성
-
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateStrMobile();
 
     const mergedSignals: Record<string, any> = { ...baseSignals };
 

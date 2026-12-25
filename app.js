@@ -4750,32 +4750,30 @@ function filterMomentumStocks() {
 
 // ── 신호 계산: 목표일 경과 / 목표가 도달 여부 ──
 
-window.currentInvestigationFilter = window.currentInvestigationFilter || 'all';
+/**
+ * 로컬 시간(KST 등) 기준 YYYY-MM-DD 문자열 반환
+ * (toISOString()은 UTC 기준이라 한국 시간 오전 0시~9시에 어제 날짜가 되는 문제 방지)
+ */
+function getLocalDateStr(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
 
+window.currentInvestigationFilter = window.currentInvestigationFilter || 'all';
 window._investigationPrices = window._investigationPrices || {};
 
-
-
 // 페이지 로드 시 localStorage 캐시 즉시 복원 (서버 응답 대기 중에도 직전 가격으로 신호 판정 가능)
-
 try {
-
     const cachedPrices = localStorage.getItem('investigationPrices');
-
     if (cachedPrices) {
-
         const parsedPrices = JSON.parse(cachedPrices);
-
-        const todayStr = new Date().toISOString().split('T')[0];
-
+        const todayStr = getLocalDateStr();
         if (parsedPrices && parsedPrices.date === todayStr && parsedPrices.prices && typeof parsedPrices.prices === 'object') {
-
             window._investigationPrices = { ...parsedPrices.prices, ...window._investigationPrices };
-
         }
-
     }
-
 } catch (e) {}
 
 
@@ -4873,141 +4871,80 @@ function _savePriceCrossTracker() {
  */
 
 function computeSignalStatus(row, cols) {
-
-    const todayStr = new Date().toISOString().split('T')[0];
-
+    const todayStr = getLocalDateStr();
     const nowMs = Date.now();
-
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-
-
     const tdCol = cols.find(c => String(c).includes('목표일') || c === 'Unnamed: 8');
-
     const tpCol = cols.find(c => String(c).includes('목표가') || c === 'Unnamed: 9' || c === 'Unnamed: 10');
 
-
-
     const targetDate = tdCol ? String(row[tdCol] || '').trim() : '';
-
     const targetPriceRaw = tpCol ? String(row[tpCol] || '').trim() : '';
-
     
-
     // 목표가 소수점(예: 16000.0) 및 콤마 안전 처리
-
     const targetPriceClean = String(targetPriceRaw).replace(/,/g, '').trim();
-
     const targetPriceNum = parseFloat(targetPriceClean);
-
     const targetPrice = (!isNaN(targetPriceNum) && targetPriceNum > 0) ? Math.round(targetPriceNum) : 0;
 
-
-
     const nameCol = findStockColumnName(cols);
-
-    const stockName = String(row[nameCol] || '').replace(/~~/g, '').trim();
-
-
+    const rawStockName = String(row[nameCol] || '');
+    // 취소선(관심 제외) 종목은 신호 대상에서 제외
+    if (rawStockName.includes('~~')) {
+        return { hasSignal: false, signalType: null, targetDate, targetPrice };
+    }
+    const stockName = rawStockName.replace(/~~/g, '').trim();
 
     let dateSignal = false;
-
     let priceSignal = false;
 
-
-
     // 목표일 신호: YYYY-MM-DD 형식 추출 후 오늘과 비교
-
     const dateMatch = targetDate.match(/(\d{4}-\d{2}-\d{2})/);
-
     if (dateMatch && dateMatch[1] <= todayStr) {
-
         dateSignal = true;
-
     }
-
-
 
     // 목표가 신호: 최근 1주일 내 목표가 이하로 진입했는지 여부
-
     if (targetPrice > 0 && stockName) {
-
         const currentPrice = window._investigationPrices[stockName];
-
         let tracker = window._priceCrossTracker[stockName];
 
-
-
         if (currentPrice && currentPrice > 0) {
-
             // 목표가는 매수 가능 가격이므로 현재가가 목표가 이하인 상태를 신호 구간으로 본다.
-
             const newState = currentPrice <= targetPrice ? 'below' : 'above';
 
-
-
             if (!tracker || tracker.targetPrice !== targetPrice) {
-
-                // 첫 진입 또는 목표가 변경 → 초기 상태만 기록 (크로스 아님!)
-
+                // 첫 진입 또는 목표가 변경 시 이미 목표가 이하라면 즉시 신호로 포착하고 7일간 유지
+                const crossedAt = newState === 'below' ? new Date().toISOString() : null;
                 window._priceCrossTracker[stockName] = {
-
                     state: newState,
-
-                    crossedAt: null,  // null = 아직 크로스 없음
-
+                    crossedAt,
                     targetPrice: targetPrice
-
                 };
-
                 _savePriceCrossTracker();
-
-            } else if (tracker.state !== newState) {
-
-                // 목표가 위에서 아래로 진입한 경우에만 매수 신호를 발생시킨다.
-
-                window._priceCrossTracker[stockName] = {
-
-                    state: newState,
-
-                    crossedAt: newState === 'below' ? new Date().toISOString() : null,
-
-                    targetPrice: targetPrice
-
-                };
-
-                _savePriceCrossTracker();
-
                 priceSignal = newState === 'below';
-
+            } else if (tracker.state !== newState) {
+                // 목표가 위에서 아래로 진입한 경우에만 매수 신호를 발생시킨다.
+                window._priceCrossTracker[stockName] = {
+                    state: newState,
+                    crossedAt: newState === 'below' ? new Date().toISOString() : null,
+                    targetPrice: targetPrice
+                };
+                _savePriceCrossTracker();
+                priceSignal = newState === 'below';
             } else if (tracker.state === 'below' && tracker.crossedAt) {
-
                 // 목표가 이하 상태를 유지하는 동안에는 진입 후 7일까지만 신호를 유지한다.
-
                 const crossedMs = new Date(tracker.crossedAt).getTime();
-
                 if (nowMs - crossedMs <= SEVEN_DAYS_MS) {
-
                     priceSignal = true;
-
                 }
-
             }
-
         }
-
     }
 
-
-
     if (dateSignal && priceSignal) return { hasSignal: true, signalType: 'both', targetDate, targetPrice };
-
     if (dateSignal) return { hasSignal: true, signalType: 'date', targetDate, targetPrice };
-
     if (priceSignal) return { hasSignal: true, signalType: 'price', targetDate, targetPrice };
-
     return { hasSignal: false, signalType: null, targetDate, targetPrice };
-
 }
 
 
@@ -5019,165 +4956,92 @@ function computeSignalStatus(row, cols) {
  */
 
 let _investigationPricesPromise = null;
+let _investigationPricesRequestId = 0;
 
 async function fetchInvestigationPrices(force = false) {
-
     if (!currentData || !isExplorationSheet(currentData.current_sheet)) return;
 
-
-
     if (_investigationPricesPromise && !force) {
-
         return _investigationPricesPromise;
-
     }
 
-
+    const requestId = ++_investigationPricesRequestId;
+    let liveFetchDone = false;
 
     const nameCol = findStockColumnName(currentData.columns);
-
     const targetPriceCol = currentData.columns.find(c =>
-
         String(c).includes('목표가') || c === 'Unnamed: 9' || c === 'Unnamed: 10'
-
     );
 
-
-
-    // 현재가는 목표가 신호를 계산할 때만 필요하므로, 목표가가 없는
-
-    // 종목까지 조회하지 않는다. (전체 109종목 → 현재 10종목 수준)
-
+    // 현재가는 목표가 신호를 계산할 때만 필요하므로, 목표가가 없는 종목과
+    // 취소선(관심 제외) 종목은 조회 대상에서 제외한다.
     const stockNames = currentData.data
-
-        .filter(row => targetPriceCol && String(row[targetPriceCol] || '').trim() !== '')
-
+        .filter(row => {
+            const rawName = String(row[nameCol] || '');
+            if (!rawName || rawName.includes('~~')) return false;
+            return targetPriceCol && String(row[targetPriceCol] || '').trim() !== '';
+        })
         .map(row => String(row[nameCol] || '').replace(/~~/g, '').trim())
-
         .filter(name => name && name !== '');
 
-
-
     // 중복 제거
-
     const uniqueNames = [...new Set(stockNames)];
-
     if (uniqueNames.length === 0) return;
 
-
+    const applyFallbackPrices = (sourcePrices) => {
+        // 이미 실시간 조회가 끝났거나 더 최신 요청이 시작되었으면 정적/캐시 가격으로 덮어쓰지 않는다.
+        if (liveFetchDone || requestId !== _investigationPricesRequestId) return;
+        const missingOnly = {};
+        for (const name of uniqueNames) {
+            if (Object.prototype.hasOwnProperty.call(sourcePrices, name)
+                && !Object.prototype.hasOwnProperty.call(window._investigationPrices, name)) {
+                missingOnly[name] = sourcePrices[name];
+            }
+        }
+        if (Object.keys(missingOnly).length === 0) return;
+        window._investigationPrices = { ...window._investigationPrices, ...missingOnly };
+        try {
+            localStorage.setItem('investigationPrices', JSON.stringify({
+                date: getLocalDateStr(),
+                prices: window._investigationPrices
+            }));
+        } catch (e) {}
+        if (window.currentInvestigationFilter === 'signal' && !isInvestigationEditFormFocused()) {
+            filterSignalStocks(true);
+        }
+    };
 
     // 서버가 시작될 때 미리 준비한 캐시를 먼저 사용한다.
-
     // 캐시가 없거나 오래된 경우에도 실패하지 않고 기존 정적/실시간 경로로 진행한다.
-
     const serverCachePromise = fetch(`${API}/investigation-signal-prices`)
-
         .then(res => res.ok ? res.json() : {})
-
         .catch(() => ({}));
 
-
-
     serverCachePromise.then(snapshot => {
-
         const cachedPrices = snapshot && snapshot.prices && typeof snapshot.prices === 'object'
-
             ? snapshot.prices
-
             : {};
-
-        const usablePrices = uniqueNames.reduce((result, name) => {
-
-            if (Object.prototype.hasOwnProperty.call(cachedPrices, name)) {
-
-                result[name] = cachedPrices[name];
-
-            }
-
-            return result;
-
-        }, {});
-
-        if (Object.keys(usablePrices).length === 0) return;
-
-        window._investigationPrices = { ...window._investigationPrices, ...usablePrices };
-
-        try {
-
-            localStorage.setItem('investigationPrices', JSON.stringify({
-
-                date: new Date().toISOString().split('T')[0],
-
-                prices: window._investigationPrices
-
-            }));
-
-        } catch (e) {}
-
-        if (window.currentInvestigationFilter === 'signal') {
-
-            filterSignalStocks(true);
-
-        }
-
+        applyFallbackPrices(cachedPrices);
     });
 
-
-
     const movingAverageUrl = IS_GITHUB_PAGES
-
         ? `${API}/moving_averages.json?t=${Date.now()}`
-
         : `/StockPortfolioApp/public/data/moving_averages.json?t=${Date.now()}`;
 
     const staticPricesPromise = fetch(movingAverageUrl)
-
         .then(res => res.ok ? res.json() : {})
-
         .then(maData => {
-
             const prices = {};
-
             for (const name of uniqueNames) {
-
                 const current = Number(maData?.[name]?.current);
-
                 if (current > 0) prices[name] = current;
-
             }
-
             return prices;
-
         })
-
         .catch(() => ({}));
 
-
-
     staticPricesPromise.then(staticPrices => {
-
-        if (Object.keys(staticPrices).length === 0) return;
-
-        window._investigationPrices = { ...window._investigationPrices, ...staticPrices };
-
-        try {
-
-            localStorage.setItem('investigationPrices', JSON.stringify({
-
-                date: new Date().toISOString().split('T')[0],
-
-                prices: window._investigationPrices
-
-            }));
-
-        } catch (e) {}
-
-        if (window.currentInvestigationFilter === 'signal') {
-
-            filterSignalStocks(true);
-
-        }
-
+        applyFallbackPrices(staticPrices);
     });
 
 
@@ -5238,90 +5102,53 @@ async function fetchInvestigationPrices(force = false) {
 
 
 
+            if (requestId !== _investigationPricesRequestId) return;
+            liveFetchDone = true;
+
             // 서버 워밍업 캐시가 이미 채워져 있으면 빈/부분 응답이 기존 가격을
-
             // 덮어쓰지 않도록 유지한다.
-
             for (const name of uniqueNames) {
-
                 if (!Object.prototype.hasOwnProperty.call(fetchedPrices, name)
-
                     && Object.prototype.hasOwnProperty.call(window._investigationPrices, name)) {
-
                     fetchedPrices[name] = window._investigationPrices[name];
-
                 }
-
             }
-
-
 
             if (data.success || Object.keys(fetchedPrices).length > 0) {
-
                 // 서버/정적/실시간 중 확인된 값만 갱신하고, 빈 응답으로 캐시를 비우지 않는다.
-
                 window._investigationPrices = { ...window._investigationPrices, ...fetchedPrices };
-
                 for (const name of uniqueNames) {
-
                     if (!Object.prototype.hasOwnProperty.call(fetchedPrices, name)) {
-
                         delete window._priceCrossTracker[name];
-
                     }
-
                 }
-
                 _savePriceCrossTracker();
-
                 // localStorage에도 저장 (다음 방문 시 빠른 로드)
-
                 try {
-
                     localStorage.setItem('investigationPrices', JSON.stringify({
-
-                        date: new Date().toISOString().split('T')[0],
-
+                        date: getLocalDateStr(),
                         prices: window._investigationPrices
-
                     }));
-
                 } catch (e) {}
-
             }
-
         } catch (e) {
-
             console.warn('investigation prices fetch failed:', e);
-
             // fallback: localStorage 캐시 사용 (오늘 날짜만 유효)
-
             try {
-
                 const cached = localStorage.getItem('investigationPrices');
-
                 if (cached) {
-
                     const parsed = JSON.parse(cached);
-
-                    const todayStr = new Date().toISOString().split('T')[0];
-
+                    const todayStr = getLocalDateStr();
                     if (parsed.date === todayStr && parsed.prices) {
-
                         window._investigationPrices = { ...window._investigationPrices, ...parsed.prices };
-
                         console.log('[investigation] 오늘자 캐시 가격 사용:', Object.keys(parsed.prices).length, '종목');
-
                     }
-
                 }
-
             } catch (e2) {}
-
         } finally {
-
-            _investigationPricesPromise = null;
-
+            if (requestId === _investigationPricesRequestId) {
+                _investigationPricesPromise = null;
+            }
         }
 
     })();
@@ -5351,65 +5178,44 @@ function filterTargetStocks() {
  */
 
 function filterSignalStocks(isAutoUpdate = false) {
-
     if (!currentData || !isExplorationSheet(currentData.current_sheet)) return;
-
     window.currentInvestigationFilter = 'signal';
 
-
-
-    // 백그라운드 조회가 진행 중이어도 먼저 현재 캐시/목표일 기준으로 즉시
-
-    // 화면을 갱신한다. 조회 완료 후 renderInvestigationPanel의 callback이
-
-    // 가격 신호를 포함해 한 번 더 자동 갱신한다.
+    // 사용자가 직접 신호 버튼을 누른 경우, 현재 캐시로 즉시 1차 렌더링한 뒤
+    // 백그라운드에서 최신 현재가를 다시 조회하여 신호를 갱신한다.
+    if (!isAutoUpdate) {
+        fetchInvestigationPrices(true).then(() => {
+            if (window.currentInvestigationFilter === 'signal' && !isInvestigationEditFormFocused()) {
+                filterSignalStocks(true);
+            }
+        });
+    }
 
     if (_investigationPricesPromise) {
-
         if (!isAutoUpdate) {
-
             showToast('현재가 확인 후 가격 신호를 자동 갱신합니다.', 'info');
-
         }
-
     }
-
-
 
     const cols = currentData.columns;
-
+    const nameCol = findStockColumnName(cols);
     
-
     // 목표일/목표가 컬럼 존재 여부 확인
-
     const tdCol = cols.find(c => String(c).includes('목표일') || c === 'Unnamed: 8');
-
     const tpCol = cols.find(c => String(c).includes('목표가') || c === 'Unnamed: 9' || c === 'Unnamed: 10');
-
     
-
     if (!tdCol && !tpCol) {
-
         showToast('목표일/목표가 컬럼이 없습니다. 먼저 엑셀에 컬럼을 추가해주세요.', 'error');
-
         return;
-
     }
 
-
-
-    // 목표일/목표가가 하나라도 입력된 종목 수 확인
-
+    // 목표일/목표가가 하나라도 입력된 종목 수 확인 (취소선 제외)
     let totalWithTarget = 0;
-
     currentData.data.forEach(row => {
-
+        if (String(row[nameCol] || '').includes('~~')) return;
         const td = tdCol ? String(row[tdCol] || '').trim() : '';
-
         const tp = tpCol ? String(row[tpCol] || '').trim() : '';
-
         if (td !== '' || tp !== '') totalWithTarget++;
-
     });
 
 
@@ -5487,11 +5293,8 @@ function filterSignalStocks(isAutoUpdate = false) {
                 <p>🔔 아직 신호가 발생한 종목이 없습니다.</p>
 
                 <p style="font-size:12px; color:#64748B;">
-
-                    📅 목표일 신호: 오늘(${new Date().toISOString().split('T')[0]}) 기준으로 목표일이 지난 종목<br/>
-
+                    📅 목표일 신호: 오늘(${getLocalDateStr()}) 기준으로 목표일이 지난 종목<br/>
                     💰 목표가 신호: 현재 주가가 목표가 이하로 내려온 종목
-
                 </p>
 
                 <p style="font-size:11px; color:#475569; margin-top:8px;">
