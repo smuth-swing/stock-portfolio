@@ -12,7 +12,10 @@ function loadSignalFunctions() {
     const appPath = path.join(__dirname, '..', 'app.js');
     const source = fs.readFileSync(appPath, 'utf8');
 
+<<<<<<< HEAD
     // 테스트 대상 블록 추출 (getLocalDateStr ~ filterSignalStocks 끝까지)
+=======
+>>>>>>> main
     const startMarker = '// ── 신호 계산: 목표일 경과 / 목표가 도달 여부 ──';
     const endMarker = '/**\n * 탐구생활 신규 종목 추가 준비';
     const endMarkerAlt = '/**\r\n * 탐구생활 신규 종목 추가 준비';
@@ -86,7 +89,11 @@ function loadSignalFunctions() {
 
 test('getLocalDateStr: 로컬 날짜 포맷(YYYY-MM-DD) 정확성 검증', () => {
     const { sandbox } = loadSignalFunctions();
+<<<<<<< HEAD
     const d = new Date(2026, 11, 25, 0, 30, 0); // 로컬 시간 2026-12-25 00:30:00
+=======
+    const d = new Date(2026, 11, 25, 0, 30, 0);
+>>>>>>> main
     assert.equal(sandbox.getLocalDateStr(d), '2026-12-25');
 });
 
@@ -103,7 +110,10 @@ test('computeSignalStatus: 초기 진입 시 이미 목표가 이하인 종목�
     assert.equal(sig1.signalType, 'price');
     assert.ok(sandbox.window._priceCrossTracker['삼성전자'].crossedAt);
 
+<<<<<<< HEAD
     // 8일 경과 시 만료
+=======
+>>>>>>> main
     const eightDaysAgo = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
     sandbox.window._priceCrossTracker['삼성전자'].crossedAt = eightDaysAgo;
     const sigExpired = sandbox.computeSignalStatus(row, cols);
@@ -169,7 +179,10 @@ test('fetchInvestigationPrices: 취소선 제외 및 늦게 도착한 정적 가
     assert.deepEqual(requestedNames, ['삼성전자']);
     assert.equal(sandbox.window._investigationPrices['삼성전자'], 65000);
 
+<<<<<<< HEAD
     // 실시간 완료 이후 늦게 정적 파일 응답이 도착해도 65000원을 덮어쓰지 않아야 함
+=======
+>>>>>>> main
     resolveStatic({
         ok: true,
         json: async () => ({ 삼성전자: { current: 99999 } }),
@@ -187,7 +200,10 @@ test('filterSignalStocks: 버튼 클릭 시 최신 현재가를 재조회하여 
             { 번호: 1, 종목명: '삼성전자', 목표일: '', 목표가: '70000' },
         ],
     };
+<<<<<<< HEAD
     // 초기 캐시는 목표가 이상(75000) -> 1차 렌더링 시 0건
+=======
+>>>>>>> main
     sandbox.window._investigationPrices = { 삼성전자: 75000 };
 
     setFetchHandler(async (url) => {
@@ -201,6 +217,7 @@ test('filterSignalStocks: 버튼 클릭 시 최신 현재가를 재조회하여 
     });
 
     sandbox.filterSignalStocks(false);
+<<<<<<< HEAD
     // 1차 즉시 렌더링(0건)
     assert.equal(renderedCalls.length, 1);
     assert.equal(renderedCalls[0].rows.length, 0);
@@ -209,6 +226,13 @@ test('filterSignalStocks: 버튼 클릭 시 최신 현재가를 재조회하여 
     await new Promise((r) => setTimeout(r, 30));
 
     // 2차 자동 갱신 렌더링(69000 <= 70000 으로 1건 포착)
+=======
+    assert.equal(renderedCalls.length, 1);
+    assert.equal(renderedCalls[0].rows.length, 0);
+
+    await new Promise((r) => setTimeout(r, 30));
+
+>>>>>>> main
     assert.equal(renderedCalls.length, 2);
     assert.equal(renderedCalls[1].rows.length, 1);
     assert.equal(renderedCalls[1].rows[0]['종목명'], '삼성전자');
