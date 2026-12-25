@@ -1,4 +1,37 @@
 {
+  "이엔에프테크놀로지": {
+    "rsi_day": 49.8,
+    "high_1w": 42250.0,
+    "low_1w": 40400.0,
+    "rsi_week": 47.98,
+    "ma120_week": 38530.166666666664,
+    "rsi_month": 50.79,
+    "current": 41650.0,
+    "ma5_month": 43250.0,
+    "ma5_month_next": 42680.0
+  },
+  "에이피알": {
+    "rsi_day": 47.3,
+    "high_1w": 306500.0,
+    "low_1w": 279500.0,
+    "rsi_week": 43.37,
+    "ma120_week": 219073.75,
+    "rsi_month": 52.72,
+    "current": 284500.0,
+    "ma5_month": 335300.0,
+    "ma5_month_next": 299300.0
+  },
+  "프로텍": {
+    "rsi_day": 51.34,
+    "high_1w": 82900.0,
+    "low_1w": 69400.0,
+    "rsi_week": 52.45,
+    "ma120_week": 43646.666666666664,
+    "rsi_month": 58.8,
+    "current": 71400.0,
+    "ma5_month": 68720.0,
+    "ma5_month_next": 70860.0
+  },
   "그래피": {
     "rsi_day": 54.7,
     "high_1w": 12380.0,
@@ -9,106 +42,149 @@
     "ma5_month": 12992.0,
     "ma5_month_next": 11746.0
   },
-  "코스메카코리아": {
-    "rsi_day": 45.88,
-    "high_1w": 125200.0,
-    "low_1w": 109600.0,
-    "rsi_week": 52.71,
-    "ma120_week": 75427.5,
-    "rsi_month": 57.58,
-    "current": 111600.0,
-    "ma5_month": 118560.0,
-    "ma5_month_next": 110920.0
+  "씨에스윈드": {
+    "rsi_day": 51.03,
+    "high_1w": 43750.0,
+    "low_1w": 41250.0,
+    "rsi_week": 46.77,
+    "ma120_week": 46716.666666666664,
+    "rsi_month": 47.33,
+    "current": 42950.0,
+    "ma5_month": 44380.0,
+    "ma5_month_next": 43190.0
+  },
+  "LS에코에너지": {
+    "rsi_day": 53.7,
+    "high_1w": 51400.0,
+    "low_1w": 39200.0,
+    "rsi_week": 46.97,
+    "ma120_week": 41806.666666666664,
+    "rsi_month": 50.94,
+    "current": 44400.0,
+    "ma5_month": 47780.0,
+    "ma5_month_next": 47440.0
+  },
+  "액스비스": {
+    "rsi_day": 50.96,
+    "high_1w": 11300.0,
+    "low_1w": 9270.0,
+    "rsi_week": 41.87,
+    "rsi_month": 50.0,
+    "current": 9370.0,
+    "ma5_month": 9656.0,
+    "ma5_month_next": 9814.0
+  },
+  "케이아이엔엑스": {
+    "rsi_day": 64.84,
+    "high_1w": 177500.0,
+    "low_1w": 173600.0,
+    "rsi_week": 68.17,
+    "ma120_week": 103990.83333333333,
+    "rsi_month": 68.94,
+    "current": 176800.0,
+    "ma5_month": 159500.0,
+    "ma5_month_next": 165820.0
+  },
+  "삼성중공업": {
+    "rsi_day": 50.22,
+    "high_1w": 16560.0,
+    "low_1w": 15390.0,
+    "rsi_week": 33.67,
+    "ma120_week": 19727.0,
+    "rsi_month": 44.59,
+    "current": 15900.0,
+    "ma5_month": 17528.0,
+    "ma5_month_next": 16528.0
+  },
+  "한텍": {
+    "rsi_day": 66.71,
+    "high_1w": 19430.0,
+    "low_1w": 14730.0,
+    "rsi_week": 42.33,
+    "rsi_month": 45.79,
+    "current": 18170.0,
+    "ma5_month": 19638.0,
+    "ma5_month_next": 18362.0
+  },
+  "오픈엣지테크놀로지": {
+    "rsi_day": 53.61,
+    "high_1w": 8890.0,
+    "low_1w": 7840.0,
+    "rsi_week": 45.43,
+    "ma120_week": 12606.416666666666,
+    "rsi_month": 42.15,
+    "current": 7950.0,
+    "ma5_month": 8166.0,
+    "ma5_month_next": 7908.0
+  },
+  "티엘비": {
+    "rsi_day": 53.3,
+    "high_1w": 48600.0,
+    "low_1w": 43000.0,
+    "rsi_week": 54.76,
+    "ma120_week": 23906.266666666666,
+    "rsi_month": 60.24,
+    "current": 44750.0,
+    "ma5_month": 42280.0,
+    "ma5_month_next": 42830.0
   },
   "이수스폐셜티케미컬": {
     "error": "코드 없음"
   },
-  "비엠티": {
-    "rsi_day": 63.54,
-    "high_1w": 18970.0,
-    "low_1w": 17600.0,
-    "rsi_week": 58.42,
-    "ma120_week": 12311.666666666666,
-    "rsi_month": 62.31,
-    "current": 18690.0,
-    "ma5_month": 17280.0,
-    "ma5_month_next": 17626.0
+  "S-Oil": {
+    "rsi_day": 41.23,
+    "high_1w": 97600.0,
+    "low_1w": 91600.0,
+    "rsi_week": 37.43,
+    "ma120_week": 86869.16666666667,
+    "rsi_month": 49.1,
+    "current": 95200.0,
+    "ma5_month": 126520.0,
+    "ma5_month_next": 115540.0
   },
-  "삼아알미늄": {
-    "rsi_day": 56.56,
-    "high_1w": 61000.0,
-    "low_1w": 53300.0,
-    "rsi_week": 52.35,
-    "ma120_week": 37960.25,
-    "rsi_month": 53.36,
-    "current": 56200.0,
-    "ma5_month": 58460.0,
-    "ma5_month_next": 55400.0
+  "사피엔반도체": {
+    "rsi_day": 64.75,
+    "high_1w": 35650.0,
+    "low_1w": 26500.0,
+    "rsi_week": 53.9,
+    "ma120_week": 26342.416666666668,
+    "rsi_month": 51.38,
+    "current": 33800.0,
+    "ma5_month": 30860.0,
+    "ma5_month_next": 31630.0
   },
-  "알지노믹스": {
-    "rsi_day": 54.1,
-    "high_1w": 36750.0,
-    "low_1w": 30650.0,
-    "rsi_week": 48.05,
-    "rsi_month": 50.0,
-    "current": 30800.0,
-    "ma5_month": 26990.0,
-    "ma5_month_next": 27130.0
+  "비씨엔씨": {
+    "rsi_day": 37.17,
+    "high_1w": 7880.0,
+    "low_1w": 7310.0,
+    "rsi_week": 37.43,
+    "ma120_week": 11504.5,
+    "rsi_month": 39.45,
+    "current": 7420.0,
+    "ma5_month": 9066.0,
+    "ma5_month_next": 8582.0
   },
-  "한화에어로스페이스": {
-    "rsi_day": 56.63,
-    "high_1w": 765000.0,
-    "low_1w": 622000.0,
-    "rsi_week": 42.28,
-    "ma120_week": 862288.4583333334,
-    "rsi_month": 47.22,
-    "current": 735000.0,
-    "ma5_month": 840800.0,
-    "ma5_month_next": 767400.0
+  "AJ네트웍스": {
+    "rsi_day": 61.4,
+    "high_1w": 4480.0,
+    "low_1w": 4200.0,
+    "rsi_week": 54.07,
+    "ma120_week": 4389.791666666667,
+    "rsi_month": 48.77,
+    "current": 4380.0,
+    "ma5_month": 4222.0,
+    "ma5_month_next": 4214.0
   },
-  "파크시스템스": {
-    "rsi_day": 38.34,
-    "high_1w": 181900.0,
-    "low_1w": 161000.0,
-    "rsi_week": 37.17,
-    "ma120_week": 240162.5,
-    "rsi_month": 39.73,
-    "current": 163100.0,
-    "ma5_month": 226320.0,
-    "ma5_month_next": 206440.0
-  },
-  "티앤엘": {
-    "rsi_day": 66.97,
-    "high_1w": 32100.0,
-    "low_1w": 29450.0,
-    "rsi_week": 58.86,
-    "ma120_week": 30102.3,
-    "rsi_month": 54.0,
-    "current": 31200.0,
-    "ma5_month": 28760.0,
-    "ma5_month_next": 28650.0
-  },
-  "한세실업": {
-    "rsi_day": 56.6,
-    "high_1w": 7950.0,
-    "low_1w": 7470.0,
-    "rsi_week": 36.8,
-    "ma120_week": 11350.5,
-    "rsi_month": 35.57,
-    "current": 7850.0,
-    "ma5_month": 8216.0,
-    "ma5_month_next": 8000.0
-  },
-  "효성티앤씨": {
-    "rsi_day": 55.14,
-    "high_1w": 290000.0,
-    "low_1w": 258000.0,
-    "rsi_week": 46.57,
-    "ma120_week": 280996.6666666667,
-    "rsi_month": 47.92,
-    "current": 280000.0,
-    "ma5_month": 289500.0,
-    "ma5_month_next": 274400.0
+  "LIG디펜스앤에어로스페이스": {
+    "rsi_day": 52.37,
+    "high_1w": 467000.0,
+    "low_1w": 383500.0,
+    "rsi_week": 41.78,
+    "ma120_week": 488183.3333333333,
+    "rsi_month": 47.02,
+    "current": 429500.0,
+    "ma5_month": 529900.0,
+    "ma5_month_next": 477000.0
   },
   "제주반도체": {
     "rsi_day": 43.22,
@@ -121,30 +197,76 @@
     "ma5_month": 65160.0,
     "ma5_month_next": 59500.0
   },
-  "티에프이": {
-    "rsi_day": 52.78,
-    "high_1w": 65000.0,
-    "low_1w": 57600.0,
-    "rsi_week": 52.05,
-    "ma120_week": 37303.333333333336,
-    "rsi_month": 57.66,
-    "current": 62500.0,
-    "ma5_month": 63350.0,
-    "ma5_month_next": 66600.0
+  "넥센타이어": {
+    "rsi_day": 52.96,
+    "high_1w": 5590.0,
+    "low_1w": 5190.0,
+    "rsi_week": 41.94,
+    "ma120_week": 6482.25,
+    "rsi_month": 41.7,
+    "current": 5530.0,
+    "ma5_month": 5758.0,
+    "ma5_month_next": 5580.0
+  },
+  "파크시스템스": {
+    "rsi_day": 38.34,
+    "high_1w": 181900.0,
+    "low_1w": 161000.0,
+    "rsi_week": 37.17,
+    "ma120_week": 240162.5,
+    "rsi_month": 39.73,
+    "current": 163100.0,
+    "ma5_month": 226320.0,
+    "ma5_month_next": 206440.0
+  },
+  "KG이니시스": {
+    "rsi_day": 71.18,
+    "high_1w": 10350.0,
+    "low_1w": 10070.0,
+    "rsi_week": 58.24,
+    "ma120_week": 9897.916666666666,
+    "rsi_month": 50.07,
+    "current": 10330.0,
+    "ma5_month": 9812.0,
+    "ma5_month_next": 9776.0
+  },
+  "파인엠텍": {
+    "rsi_day": 35.01,
+    "high_1w": 6080.0,
+    "low_1w": 5090.0,
+    "rsi_week": 39.18,
+    "ma120_week": 7834.791666666667,
+    "rsi_month": 40.51,
+    "current": 5340.0,
+    "ma5_month": 7474.0,
+    "ma5_month_next": 6878.0
+  },
+  "달바글로벌": {
+    "rsi_day": 38.53,
+    "high_1w": 147600.0,
+    "low_1w": 126200.0,
+    "rsi_week": 37.64,
+    "rsi_month": 44.92,
+    "current": 126700.0,
+    "ma5_month": 162720.0,
+    "ma5_month_next": 144060.0
+  },
+  "비엠티": {
+    "rsi_day": 63.54,
+    "high_1w": 18970.0,
+    "low_1w": 17600.0,
+    "rsi_week": 58.42,
+    "ma120_week": 12311.666666666666,
+    "rsi_month": 62.31,
+    "current": 18690.0,
+    "ma5_month": 17280.0,
+    "ma5_month_next": 17626.0
   },
   "엠케이켐": {
     "error": "코드 없음"
   },
-  "비씨엔씨": {
-    "rsi_day": 37.17,
-    "high_1w": 7880.0,
-    "low_1w": 7310.0,
-    "rsi_week": 37.43,
-    "ma120_week": 11504.5,
-    "rsi_month": 39.45,
-    "current": 7420.0,
-    "ma5_month": 9066.0,
-    "ma5_month_next": 8582.0
+  "두산에너빌러티": {
+    "error": "코드 없음"
   },
   "파두": {
     "rsi_day": 50.26,
@@ -168,119 +290,16 @@
     "ma5_month": 384800.0,
     "ma5_month_next": 362800.0
   },
-  "넥센타이어": {
-    "rsi_day": 52.96,
-    "high_1w": 5590.0,
-    "low_1w": 5190.0,
-    "rsi_week": 41.94,
-    "ma120_week": 6482.25,
-    "rsi_month": 41.7,
-    "current": 5530.0,
-    "ma5_month": 5758.0,
-    "ma5_month_next": 5580.0
-  },
-  "soop": {
-    "rsi_day": 52.85,
-    "high_1w": 37450.0,
-    "low_1w": 33500.0,
-    "rsi_week": 36.41,
-    "ma120_week": 70502.5,
-    "rsi_month": 30.49,
-    "current": 35800.0,
-    "ma5_month": 36130.0,
-    "ma5_month_next": 35620.0
-  },
-  "교촌에프엔비": {
-    "error": "코드 없음"
-  },
-  "KG이니시스": {
-    "rsi_day": 71.18,
-    "high_1w": 10350.0,
-    "low_1w": 10070.0,
-    "rsi_week": 58.24,
-    "ma120_week": 9897.916666666666,
-    "rsi_month": 50.07,
-    "current": 10330.0,
-    "ma5_month": 9812.0,
-    "ma5_month_next": 9776.0
-  },
-  "오픈엣지테크놀로지": {
-    "rsi_day": 53.61,
-    "high_1w": 8890.0,
-    "low_1w": 7840.0,
-    "rsi_week": 45.43,
-    "ma120_week": 12606.416666666666,
-    "rsi_month": 42.15,
-    "current": 7950.0,
-    "ma5_month": 8166.0,
-    "ma5_month_next": 7908.0
-  },
-  "퀀타메트릭스": {
-    "error": "코드 없음"
-  },
-  "이노션": {
-    "rsi_day": 51.17,
-    "high_1w": 17390.0,
-    "low_1w": 16630.0,
-    "rsi_week": 42.43,
-    "ma120_week": 18782.916666666668,
-    "rsi_month": 41.86,
-    "current": 17190.0,
-    "ma5_month": 17780.0,
-    "ma5_month_next": 17382.0
-  },
-  "리가켐바이오": {
-    "rsi_day": 47.44,
-    "high_1w": 71200.0,
-    "low_1w": 63500.0,
-    "rsi_week": 37.47,
-    "ma120_week": 128231.66666666667,
-    "rsi_month": 37.79,
-    "current": 63800.0,
-    "ma5_month": 74220.0,
-    "ma5_month_next": 67680.0
-  },
-  "달바글로벌": {
-    "rsi_day": 38.53,
-    "high_1w": 147600.0,
-    "low_1w": 126200.0,
-    "rsi_week": 37.64,
-    "rsi_month": 44.92,
-    "current": 126700.0,
-    "ma5_month": 162720.0,
-    "ma5_month_next": 144060.0
-  },
-  "한텍": {
-    "rsi_day": 66.71,
-    "high_1w": 19430.0,
-    "low_1w": 14730.0,
-    "rsi_week": 42.33,
-    "rsi_month": 45.79,
-    "current": 18170.0,
-    "ma5_month": 19638.0,
-    "ma5_month_next": 18362.0
-  },
-  "티엘비": {
-    "rsi_day": 53.3,
-    "high_1w": 48600.0,
-    "low_1w": 43000.0,
-    "rsi_week": 54.76,
-    "ma120_week": 23906.266666666666,
-    "rsi_month": 60.24,
-    "current": 44750.0,
-    "ma5_month": 42280.0,
-    "ma5_month_next": 42830.0
-  },
-  "삼양식품": {
-    "rsi_day": 32.89,
-    "high_1w": 1179000.0,
-    "low_1w": 1082000.0,
-    "rsi_week": 41.54,
-    "ma120_week": 1113875.0,
-    "rsi_month": 50.2,
-    "current": 1092000.0,
-    "ma5_month": 1257400.0,
-    "ma5_month_next": 1169600.0
+  "삼아알미늄": {
+    "rsi_day": 56.56,
+    "high_1w": 61000.0,
+    "low_1w": 53300.0,
+    "rsi_week": 52.35,
+    "ma120_week": 37960.25,
+    "rsi_month": 53.36,
+    "current": 56200.0,
+    "ma5_month": 58460.0,
+    "ma5_month_next": 55400.0
   },
   "루닛": {
     "rsi_day": 37.7,
@@ -293,172 +312,27 @@
     "ma5_month": 13502.0,
     "ma5_month_next": 14426.0
   },
-  "사피엔반도체": {
-    "rsi_day": 64.75,
-    "high_1w": 35650.0,
-    "low_1w": 26500.0,
-    "rsi_week": 53.9,
-    "ma120_week": 26342.416666666668,
-    "rsi_month": 51.38,
-    "current": 33800.0,
-    "ma5_month": 30860.0,
-    "ma5_month_next": 31630.0
+  "삼양식품": {
+    "rsi_day": 32.89,
+    "high_1w": 1179000.0,
+    "low_1w": 1082000.0,
+    "rsi_week": 41.54,
+    "ma120_week": 1113875.0,
+    "rsi_month": 50.2,
+    "current": 1092000.0,
+    "ma5_month": 1257400.0,
+    "ma5_month_next": 1169600.0
   },
-  "두산에너빌러티": {
-    "error": "코드 없음"
-  },
-  "AJ네트웍스": {
-    "rsi_day": 61.4,
-    "high_1w": 4480.0,
-    "low_1w": 4200.0,
-    "rsi_week": 54.07,
-    "ma120_week": 4389.791666666667,
-    "rsi_month": 48.77,
-    "current": 4380.0,
-    "ma5_month": 4222.0,
-    "ma5_month_next": 4214.0
-  },
-  "액스비스": {
-    "rsi_day": 50.96,
-    "high_1w": 11300.0,
-    "low_1w": 9270.0,
-    "rsi_week": 41.87,
-    "rsi_month": 50.0,
-    "current": 9370.0,
-    "ma5_month": 9656.0,
-    "ma5_month_next": 9814.0
-  },
-  "S-Oil": {
-    "rsi_day": 41.23,
-    "high_1w": 97600.0,
-    "low_1w": 91600.0,
-    "rsi_week": 37.43,
-    "ma120_week": 86869.16666666667,
-    "rsi_month": 49.1,
-    "current": 95200.0,
-    "ma5_month": 126520.0,
-    "ma5_month_next": 115540.0
-  },
-  "태광": {
-    "rsi_day": 62.6,
-    "high_1w": 26450.0,
-    "low_1w": 24450.0,
-    "rsi_week": 51.48,
-    "ma120_week": 24129.083333333332,
-    "rsi_month": 51.6,
-    "current": 26050.0,
-    "ma5_month": 25210.0,
-    "ma5_month_next": 25170.0
-  },
-  "LIG디펜스앤에어로스페이스": {
-    "rsi_day": 52.37,
-    "high_1w": 467000.0,
-    "low_1w": 383500.0,
-    "rsi_week": 41.78,
-    "ma120_week": 488183.3333333333,
-    "rsi_month": 47.02,
-    "current": 429500.0,
-    "ma5_month": 529900.0,
-    "ma5_month_next": 477000.0
-  },
-  "코스텍시스": {
-    "rsi_day": 44.35,
-    "high_1w": 11400.0,
-    "low_1w": 10000.0,
-    "rsi_week": 37.73,
-    "ma120_week": 14341.166666666666,
-    "rsi_month": 45.04,
-    "current": 10280.0,
-    "ma5_month": 15890.0,
-    "ma5_month_next": 13696.0
-  },
-  "엘티씨": {
-    "rsi_day": 54.93,
-    "high_1w": 40750.0,
-    "low_1w": 35600.0,
-    "rsi_week": 52.0,
-    "ma120_week": 22308.583333333332,
-    "rsi_month": 59.21,
-    "current": 38500.0,
-    "ma5_month": 38100.0,
-    "ma5_month_next": 39100.0
-  },
-  "케이아이엔엑스": {
-    "rsi_day": 64.84,
-    "high_1w": 177500.0,
-    "low_1w": 173600.0,
-    "rsi_week": 68.17,
-    "ma120_week": 103990.83333333333,
-    "rsi_month": 68.94,
-    "current": 176800.0,
-    "ma5_month": 159500.0,
-    "ma5_month_next": 165820.0
-  },
-  "원익 QnC": {
-    "rsi_day": 42.44,
-    "high_1w": 26700.0,
-    "low_1w": 23550.0,
-    "rsi_week": 44.3,
-    "ma120_week": 24290.166666666668,
-    "rsi_month": 47.33,
-    "current": 23900.0,
-    "ma5_month": 26610.0,
-    "ma5_month_next": 26140.0
-  },
-  "프로텍": {
-    "rsi_day": 51.34,
-    "high_1w": 82900.0,
-    "low_1w": 69400.0,
-    "rsi_week": 52.45,
-    "ma120_week": 43646.666666666664,
-    "rsi_month": 58.8,
-    "current": 71400.0,
-    "ma5_month": 68720.0,
-    "ma5_month_next": 70860.0
-  },
-  "씨에스윈드": {
-    "rsi_day": 51.03,
-    "high_1w": 43750.0,
-    "low_1w": 41250.0,
-    "rsi_week": 46.77,
-    "ma120_week": 46716.666666666664,
-    "rsi_month": 47.33,
-    "current": 42950.0,
-    "ma5_month": 44380.0,
-    "ma5_month_next": 43190.0
-  },
-  "피에스케이": {
-    "rsi_day": 46.65,
-    "high_1w": 98800.0,
-    "low_1w": 83800.0,
-    "rsi_week": 42.47,
-    "ma120_week": 58439.416666666664,
-    "rsi_month": 52.48,
-    "current": 85100.0,
-    "ma5_month": 112220.0,
-    "ma5_month_next": 103700.0
-  },
-  "파마리서치": {
-    "rsi_day": 33.43,
-    "high_1w": 235500.0,
-    "low_1w": 221500.0,
-    "rsi_week": 36.86,
-    "ma120_week": 363637.5,
-    "rsi_month": 43.58,
-    "current": 223000.0,
-    "ma5_month": 289200.0,
-    "ma5_month_next": 248600.0
-  },
-  "드림텍": {
-    "rsi_day": 57.8,
-    "high_1w": 6600.0,
-    "low_1w": 5990.0,
-    "rsi_week": 51.37,
-    "ma120_week": 6711.208333333333,
-    "rsi_month": 47.43,
-    "current": 6330.0,
-    "ma5_month": 6448.0,
-    "ma5_month_next": 6560.0
+  "한화에어로스페이스": {
+    "rsi_day": 56.63,
+    "high_1w": 765000.0,
+    "low_1w": 622000.0,
+    "rsi_week": 42.28,
+    "ma120_week": 862288.4583333334,
+    "rsi_month": 47.22,
+    "current": 735000.0,
+    "ma5_month": 840800.0,
+    "ma5_month_next": 767400.0
   },
   "아이센스": {
     "rsi_day": 45.36,
@@ -471,48 +345,185 @@
     "ma5_month": 15186.0,
     "ma5_month_next": 14160.0
   },
-  "에이피알": {
-    "rsi_day": 47.3,
-    "high_1w": 306500.0,
-    "low_1w": 279500.0,
-    "rsi_week": 43.37,
-    "ma120_week": 219073.75,
-    "rsi_month": 52.72,
-    "current": 284500.0,
-    "ma5_month": 335300.0,
-    "ma5_month_next": 299300.0
+  "알지노믹스": {
+    "rsi_day": 54.1,
+    "high_1w": 36750.0,
+    "low_1w": 30650.0,
+    "rsi_week": 48.05,
+    "rsi_month": 50.0,
+    "current": 30800.0,
+    "ma5_month": 26990.0,
+    "ma5_month_next": 27130.0
   },
-  "삼성중공업": {
-    "rsi_day": 50.22,
-    "high_1w": 16560.0,
-    "low_1w": 15390.0,
-    "rsi_week": 33.67,
-    "ma120_week": 19727.0,
-    "rsi_month": 44.59,
-    "current": 15900.0,
-    "ma5_month": 17528.0,
-    "ma5_month_next": 16528.0
+  "피에스케이": {
+    "rsi_day": 46.65,
+    "high_1w": 98800.0,
+    "low_1w": 83800.0,
+    "rsi_week": 42.47,
+    "ma120_week": 58439.416666666664,
+    "rsi_month": 52.48,
+    "current": 85100.0,
+    "ma5_month": 112220.0,
+    "ma5_month_next": 103700.0
   },
-  "파인엠텍": {
-    "rsi_day": 35.01,
-    "high_1w": 6080.0,
-    "low_1w": 5090.0,
-    "rsi_week": 39.18,
-    "ma120_week": 7834.791666666667,
-    "rsi_month": 40.51,
-    "current": 5340.0,
-    "ma5_month": 7474.0,
-    "ma5_month_next": 6878.0
+  "엘티씨": {
+    "rsi_day": 54.93,
+    "high_1w": 40750.0,
+    "low_1w": 35600.0,
+    "rsi_week": 52.0,
+    "ma120_week": 22308.583333333332,
+    "rsi_month": 59.21,
+    "current": 38500.0,
+    "ma5_month": 38100.0,
+    "ma5_month_next": 39100.0
   },
-  "LS에코에너지": {
-    "rsi_day": 53.7,
-    "high_1w": 51400.0,
-    "low_1w": 39200.0,
-    "rsi_week": 46.97,
-    "ma120_week": 41806.666666666664,
-    "rsi_month": 50.94,
-    "current": 44400.0,
-    "ma5_month": 47780.0,
-    "ma5_month_next": 47440.0
+  "티앤엘": {
+    "rsi_day": 66.97,
+    "high_1w": 32100.0,
+    "low_1w": 29450.0,
+    "rsi_week": 58.86,
+    "ma120_week": 30102.3,
+    "rsi_month": 54.0,
+    "current": 31200.0,
+    "ma5_month": 28760.0,
+    "ma5_month_next": 28650.0
+  },
+  "코스텍시스": {
+    "rsi_day": 44.35,
+    "high_1w": 11400.0,
+    "low_1w": 10000.0,
+    "rsi_week": 37.73,
+    "ma120_week": 14341.166666666666,
+    "rsi_month": 45.04,
+    "current": 10280.0,
+    "ma5_month": 15890.0,
+    "ma5_month_next": 13696.0
+  },
+  "퀀타메트릭스": {
+    "error": "코드 없음"
+  },
+  "드림텍": {
+    "rsi_day": 57.8,
+    "high_1w": 6600.0,
+    "low_1w": 5990.0,
+    "rsi_week": 51.37,
+    "ma120_week": 6711.208333333333,
+    "rsi_month": 47.43,
+    "current": 6330.0,
+    "ma5_month": 6448.0,
+    "ma5_month_next": 6560.0
+  },
+  "원익 QnC": {
+    "rsi_day": 42.44,
+    "high_1w": 26700.0,
+    "low_1w": 23550.0,
+    "rsi_week": 44.3,
+    "ma120_week": 24290.166666666668,
+    "rsi_month": 47.33,
+    "current": 23900.0,
+    "ma5_month": 26610.0,
+    "ma5_month_next": 26140.0
+  },
+  "티에프이": {
+    "rsi_day": 52.78,
+    "high_1w": 65000.0,
+    "low_1w": 57600.0,
+    "rsi_week": 52.05,
+    "ma120_week": 37303.333333333336,
+    "rsi_month": 57.66,
+    "current": 62500.0,
+    "ma5_month": 63350.0,
+    "ma5_month_next": 66600.0
+  },
+  "태광": {
+    "rsi_day": 62.6,
+    "high_1w": 26450.0,
+    "low_1w": 24450.0,
+    "rsi_week": 51.48,
+    "ma120_week": 24129.083333333332,
+    "rsi_month": 51.6,
+    "current": 26050.0,
+    "ma5_month": 25210.0,
+    "ma5_month_next": 25170.0
+  },
+  "이노션": {
+    "rsi_day": 51.17,
+    "high_1w": 17390.0,
+    "low_1w": 16630.0,
+    "rsi_week": 42.43,
+    "ma120_week": 18782.916666666668,
+    "rsi_month": 41.86,
+    "current": 17190.0,
+    "ma5_month": 17780.0,
+    "ma5_month_next": 17382.0
+  },
+  "한세실업": {
+    "rsi_day": 56.6,
+    "high_1w": 7950.0,
+    "low_1w": 7470.0,
+    "rsi_week": 36.8,
+    "ma120_week": 11350.5,
+    "rsi_month": 35.57,
+    "current": 7850.0,
+    "ma5_month": 8216.0,
+    "ma5_month_next": 8000.0
+  },
+  "코스메카코리아": {
+    "rsi_day": 45.88,
+    "high_1w": 125200.0,
+    "low_1w": 109600.0,
+    "rsi_week": 52.71,
+    "ma120_week": 75427.5,
+    "rsi_month": 57.58,
+    "current": 111600.0,
+    "ma5_month": 118560.0,
+    "ma5_month_next": 110920.0
+  },
+  "교촌에프엔비": {
+    "error": "코드 없음"
+  },
+  "리가켐바이오": {
+    "rsi_day": 47.44,
+    "high_1w": 71200.0,
+    "low_1w": 63500.0,
+    "rsi_week": 37.47,
+    "ma120_week": 128231.66666666667,
+    "rsi_month": 37.79,
+    "current": 63800.0,
+    "ma5_month": 74220.0,
+    "ma5_month_next": 67680.0
+  },
+  "soop": {
+    "rsi_day": 52.85,
+    "high_1w": 37450.0,
+    "low_1w": 33500.0,
+    "rsi_week": 36.41,
+    "ma120_week": 70502.5,
+    "rsi_month": 30.49,
+    "current": 35800.0,
+    "ma5_month": 36130.0,
+    "ma5_month_next": 35620.0
+  },
+  "파마리서치": {
+    "rsi_day": 33.43,
+    "high_1w": 235500.0,
+    "low_1w": 221500.0,
+    "rsi_week": 36.86,
+    "ma120_week": 363637.5,
+    "rsi_month": 43.58,
+    "current": 223000.0,
+    "ma5_month": 289200.0,
+    "ma5_month_next": 248600.0
+  },
+  "효성티앤씨": {
+    "rsi_day": 55.14,
+    "high_1w": 290000.0,
+    "low_1w": 258000.0,
+    "rsi_week": 46.57,
+    "ma120_week": 280996.6666666667,
+    "rsi_month": 47.92,
+    "current": 280000.0,
+    "ma5_month": 289500.0,
+    "ma5_month_next": 274400.0
   }
 }
