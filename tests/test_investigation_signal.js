@@ -17,13 +17,9 @@ function loadSignalFunctions() {
 =======
 >>>>>>> main
     const startMarker = '// ── 신호 계산: 목표일 경과 / 목표가 도달 여부 ──';
-    const endMarker = '/**\n * 탐구생활 신규 종목 추가 준비';
-    const endMarkerAlt = '/**\r\n * 탐구생활 신규 종목 추가 준비';
+    const endMarker = 'async function prepareNewInvestigationRow()';
     const startIdx = source.indexOf(startMarker);
-    let endIdx = source.indexOf(endMarker, startIdx);
-    if (endIdx === -1) {
-        endIdx = source.indexOf(endMarkerAlt, startIdx);
-    }
+    const endIdx = source.indexOf(endMarker, startIdx);
     if (startIdx === -1 || endIdx === -1) {
         throw new Error(`테스트 대상 코드 블록을 찾지 못했습니다. start=${startIdx}, end=${endIdx}`);
     }
