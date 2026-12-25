@@ -1,5 +1,5 @@
 ﻿{
-    "timestamp":  "2026-12-20T15:03:46.6940441+09:00",
+    "timestamp":  "2026-12-25T13:00:53.6544400+09:00",
     "computer":  "DESKTOP-G7F107R",
     "os":  {
                "product":  "Windows 10 Pro",
@@ -10,9 +10,9 @@
     "storage":  {
                     "C":  {
                               "health":  "Healthy",
-                              "freeGB":  99.4,
+                              "freeGB":  107.5,
                               "totalGB":  237.4,
-                              "freePercent":  41.9
+                              "freePercent":  45.3
                           },
                     "F":  {
                               "health":  "Healthy",
@@ -22,27 +22,27 @@
                           }
                 },
     "performance":  {
-                        "cpuPercent":  20.5,
-                        "availableMemoryMB":  6955
+                        "cpuPercent":  27.5,
+                        "availableMemoryMB":  6738
                     },
     "services":  [
                      {
                          "url":  "http://127.0.0.1:5000/",
                          "ok":  true,
                          "status":  200,
-                         "ms":  52.2
+                         "ms":  1770.3
                      },
                      {
                          "url":  "http://127.0.0.1:5000/api/onedrive-status",
                          "ok":  true,
                          "status":  200,
-                         "ms":  16.2
+                         "ms":  13.8
                      },
                      {
                          "url":  "http://127.0.0.1:8000/",
                          "ok":  true,
                          "status":  200,
-                         "ms":  124.6
+                         "ms":  116.2
                      }
                  ],
     "startup":  [
@@ -66,22 +66,22 @@
                  {
                      "name":  "server_health.log",
                      "sizeMB":  0.3,
-                     "lastWrite":  "2026-12-20T15:02:46.6818633+09:00"
+                     "lastWrite":  "2026-12-23T21:55:22.1272992+09:00"
                  },
                  {
                      "name":  "resume_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-20T14:59:53.7990705+09:00"
+                     "lastWrite":  "2026-12-25T12:58:15.7479942+09:00"
                  },
                  {
                      "name":  "upload_log.txt",
-                     "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-20T15:02:54.4183984+09:00"
+                     "sizeMB":  0.2,
+                     "lastWrite":  "2026-12-25T12:57:39.8577217+09:00"
                  },
                  {
                      "name":  "restart_log.txt",
                      "sizeMB":  0.1,
-                     "lastWrite":  "2026-12-20T15:02:57.8622443+09:00"
+                     "lastWrite":  "2026-12-23T21:34:21.0064208+09:00"
                  }
              ],
     "backup":  [
