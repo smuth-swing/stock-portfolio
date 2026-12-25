@@ -1,8 +1,12 @@
 ﻿{
 <<<<<<< HEAD
+<<<<<<< HEAD
     "timestamp":  "2026-12-17T13:51:35.6336550+09:00",
 =======
     "timestamp":  "2026-12-20T15:03:46.6940441+09:00",
+>>>>>>> main
+=======
+    "timestamp":  "2026-12-25T13:00:53.6544400+09:00",
 >>>>>>> main
     "computer":  "DESKTOP-G7F107R",
     "os":  {
@@ -15,6 +19,7 @@
                     "C":  {
                               "health":  "Healthy",
 <<<<<<< HEAD
+<<<<<<< HEAD
                               "freeGB":  92.3,
                               "totalGB":  237.4,
                               "freePercent":  38.9
@@ -22,6 +27,11 @@
                               "freeGB":  99.4,
                               "totalGB":  237.4,
                               "freePercent":  41.9
+>>>>>>> main
+=======
+                              "freeGB":  107.5,
+                              "totalGB":  237.4,
+                              "freePercent":  45.3
 >>>>>>> main
                           },
                     "F":  {
@@ -33,11 +43,16 @@
                 },
     "performance":  {
 <<<<<<< HEAD
+<<<<<<< HEAD
                         "cpuPercent":  19,
                         "availableMemoryMB":  5950
 =======
                         "cpuPercent":  20.5,
                         "availableMemoryMB":  6955
+>>>>>>> main
+=======
+                        "cpuPercent":  27.5,
+                        "availableMemoryMB":  6738
 >>>>>>> main
                     },
     "services":  [
@@ -46,15 +61,20 @@
                          "ok":  true,
                          "status":  200,
 <<<<<<< HEAD
+<<<<<<< HEAD
                          "ms":  286.6
 =======
                          "ms":  52.2
+>>>>>>> main
+=======
+                         "ms":  1770.3
 >>>>>>> main
                      },
                      {
                          "url":  "http://127.0.0.1:5000/api/onedrive-status",
                          "ok":  true,
                          "status":  200,
+<<<<<<< HEAD
 <<<<<<< HEAD
                          "ms":  18.7
                      },
@@ -66,12 +86,19 @@
                          "error":  "원격 서버에 연결할 수 없습니다."
 =======
                          "ms":  16.2
+=======
+                         "ms":  13.8
+>>>>>>> main
                      },
                      {
                          "url":  "http://127.0.0.1:8000/",
                          "ok":  true,
                          "status":  200,
+<<<<<<< HEAD
                          "ms":  124.6
+>>>>>>> main
+=======
+                         "ms":  116.2
 >>>>>>> main
                      }
                  ],
@@ -97,14 +124,19 @@
                      "name":  "server_health.log",
                      "sizeMB":  0.3,
 <<<<<<< HEAD
+<<<<<<< HEAD
                      "lastWrite":  "2026-12-17T13:48:55.7232033+09:00"
 =======
                      "lastWrite":  "2026-12-20T15:02:46.6818633+09:00"
+>>>>>>> main
+=======
+                     "lastWrite":  "2026-12-23T21:55:22.1272992+09:00"
 >>>>>>> main
                  },
                  {
                      "name":  "resume_log.txt",
                      "sizeMB":  0.1,
+<<<<<<< HEAD
 <<<<<<< HEAD
                      "lastWrite":  "2026-12-17T13:46:28.6136765+09:00"
 =======
@@ -119,14 +151,26 @@
 =======
                      "lastWrite":  "2026-12-20T15:02:54.4183984+09:00"
 >>>>>>> main
+=======
+                     "lastWrite":  "2026-12-25T12:58:15.7479942+09:00"
+                 },
+                 {
+                     "name":  "upload_log.txt",
+                     "sizeMB":  0.2,
+                     "lastWrite":  "2026-12-25T12:57:39.8577217+09:00"
+>>>>>>> main
                  },
                  {
                      "name":  "restart_log.txt",
                      "sizeMB":  0.1,
 <<<<<<< HEAD
+<<<<<<< HEAD
                      "lastWrite":  "2026-12-17T13:48:53.1061595+09:00"
 =======
                      "lastWrite":  "2026-12-20T15:02:57.8622443+09:00"
+>>>>>>> main
+=======
+                     "lastWrite":  "2026-12-23T21:34:21.0064208+09:00"
 >>>>>>> main
                  }
              ],
