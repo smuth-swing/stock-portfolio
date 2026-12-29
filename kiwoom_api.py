@@ -173,6 +173,7 @@ def fetch_trade_history(from_date: str, to_date: str, account: str = None) -> li
             }
 
             body = {
+                "dmst_stex_tp": "%", # 필수 입력: 국내거래소구분 (%: 전체)
                 "ord_dt": target_date,
                 "acnt_no": target_acnt,
                 "stk_bond_tp": "0",  # 0: 전체, 1: 주식
@@ -183,24 +184,33 @@ def fetch_trade_history(from_date: str, to_date: str, account: str = None) -> li
             if account_pw:
                 body["pwd"] = account_pw
 
+            resp = None
             resp_data = None
             for attempt in range(3):
                 if attempt > 0:
-                    time.sleep(1.0)
+                    time.sleep(1.5)
                 try:
                     resp = requests.post(endpoint_url, headers=headers, json=body, timeout=15)
                     if resp.status_code == 200:
                         resp_data = resp.json()
                         break
+                    elif resp.status_code == 429:
+                        # 초당 요청 제한 초과 시 대기 후 재시도
+                        time.sleep(1.5)
                 except Exception:
                     pass
 
             if not resp_data:
                 break
 
-            # 응답 내역 추출 (리스트 키 확인: out, output, list, kt00007_out 등 호환 지원)
+            if resp_data.get("return_code") not in (None, 0, "0"):
+                print(f"[KIWOOM] kt00007 응답 오류 ({target_acnt}, {target_date}): {resp_data.get('return_msg')}")
+                break
+
+            # 응답 내역 추출 (실제 키: acnt_ord_cntr_prps_dtl, 기타 호환 키 포함)
             raw_items = (
-                resp_data.get("output")
+                resp_data.get("acnt_ord_cntr_prps_dtl")
+                or resp_data.get("output")
                 or resp_data.get("list")
                 or resp_data.get("kt00007_out")
                 or resp_data.get("data")
@@ -208,7 +218,7 @@ def fetch_trade_history(from_date: str, to_date: str, account: str = None) -> li
             )
 
             if isinstance(raw_items, list):
-                all_raw.extend(raw_items)
+                all_raw.extend((target_date, it) for it in raw_items)
 
             # 연속조회 여부 확인
             cont_header = resp.headers.get("cont-yn", "N")
@@ -221,15 +231,22 @@ def fetch_trade_history(from_date: str, to_date: str, account: str = None) -> li
                 break
 
         current_dt += timedelta(days=1)
-        time.sleep(0.2)  # 키움 초당 요청 제한(TPS) 방지
+        time.sleep(0.5)  # 키움 초당 요청 제한(TPS) 방지
 
     if not all_raw:
         return []
 
     trades = []
-    for item in all_raw:
-        # 매매구분 판정 (sell_tp, bns_tp, bns_tp_nm 등)
-        tp_str = str(item.get("sell_tp_nm") or item.get("bns_tp_nm") or item.get("sell_tp") or item.get("bns_tp") or "").strip()
+    for req_date, item in all_raw:
+        # 매매구분 판정 (실제 키: io_tp_nm, 기타 호환 키 포함)
+        tp_str = str(
+            item.get("io_tp_nm")
+            or item.get("sell_tp_nm")
+            or item.get("bns_tp_nm")
+            or item.get("sell_tp")
+            or item.get("bns_tp")
+            or ""
+        ).strip()
         if "매도" in tp_str or tp_str == "1":
             trade_type = "매도"
         elif "매수" in tp_str or tp_str == "2":
@@ -242,15 +259,21 @@ def fetch_trade_history(from_date: str, to_date: str, account: str = None) -> li
         if qty <= 0:
             continue
 
-        # 주문 일자
-        raw_date = str(item.get("ord_dt") or item.get("cntr_dt") or "").strip()
-        if len(raw_date) == 8:
+        # 주문 일자 (응답 항목에 날짜 필드가 없으면 조회 요청 일자 req_date 사용)
+        raw_date = str(item.get("ord_dt") or item.get("cntr_dt") or req_date).strip()
+        if len(raw_date) == 8 and raw_date.isdigit():
             trade_date = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
         else:
-            trade_date = datetime.now().strftime("%Y-%m-%d")
+            trade_date = f"{req_date[:4]}-{req_date[4:6]}-{req_date[6:8]}"
 
-        # 체결 가격 및 금액
-        price = float(item.get("cntr_pric") or item.get("cntr_prc") or item.get("exec_prc") or 0)
+        # 체결 가격 및 금액 (실제 키: cntr_uv, 기타 호환 키 포함)
+        price = float(
+            item.get("cntr_uv")
+            or item.get("cntr_pric")
+            or item.get("cntr_prc")
+            or item.get("exec_prc")
+            or 0
+        )
         amount = int(float(item.get("cntr_amt") or item.get("exec_amt") or (qty * price)))
         if price == 0 and qty > 0 and amount > 0:
             price = round(amount / qty, 2)
