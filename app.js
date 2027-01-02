@@ -4778,102 +4778,16 @@ try {
 
 
 
-// 목표가 크로스 추적기: { 종목명: { state: 'above'|'below', crossedAt: 'ISO시간'|null, targetPrice: 숫자 } }
-
-// crossedAt이 null이면 아직 크로스 이벤트가 발생하지 않은 초기 상태
-
-// 가격이 목표가 라인을 위↔아래로 크로스할 때만 crossedAt에 시간 기록
-
-window._priceCrossTracker = window._priceCrossTracker || {};
-
-try {
-
-    const saved = localStorage.getItem('_priceCrossTracker');
-
-    if (saved) {
-
-        const parsed = JSON.parse(saved);
-
-        // 구형 포맷({crossedAt} without state, or {state, changedAt}) → 초기화
-
-        const hasOldFormat = Object.values(parsed).some(
-
-            v => v && typeof v === 'object' && !('crossedAt' in v && 'state' in v)
-
-        );
-
-        if (hasOldFormat) {
-
-            console.log('[신호] 구형/호환되지 않는 크로스 추적기 감지 → 초기화합니다.');
-
-            localStorage.removeItem('_priceCrossTracker');
-
-        } else {
-
-            // 잘못 일괄 부여된 crossedAt 정화 (실제 크로스가 아닌 종목들의 crossedAt 리셋)
-
-            const invalidStocks = ['한세실업', 'AJ네트웍스', '태광', '이노션', '드림텍', 'KG이니시스', '링네트', '씨이랩', '월덱스', '파크시스템스'];
-
-            let cleaned = false;
-
-            for (const stock of invalidStocks) {
-
-                if (parsed[stock] && parsed[stock].crossedAt) {
-
-                    parsed[stock].crossedAt = null;
-
-                    cleaned = true;
-
-                }
-
-            }
-
-            if (cleaned) {
-
-                localStorage.setItem('_priceCrossTracker', JSON.stringify(parsed));
-
-            }
-
-            window._priceCrossTracker = parsed;
-
-        }
-
-    }
-
-} catch (e) {}
-
-
-
-function _savePriceCrossTracker() {
-
-    try {
-
-        localStorage.setItem('_priceCrossTracker', JSON.stringify(window._priceCrossTracker));
-
-    } catch (e) {}
-
-}
-
-
-
 /**
-
- * 종목별 신호 상태 계산
-
+ * 종목별 신호 상태 계산 (모바일과 동일 기준)
+ * - 취소선(~~종목명~~) 종목은 신호에서 제외
  * - 목표일 신호: 오늘 >= 목표일
-
- * - 목표가 신호: 최근 1주일(7일) 내에 현재가가 목표가 아래로 진입했는지 여부
-
- *   (탐구생활의 목표가는 매수 가능 가격이므로, 목표가 이하로 내려올 때만 신호)
-
- * 반환: { hasSignal, signalType: 'date'|'price'|'both'|null }
-
+ * - 목표가 신호: 현재가 > 0 && 현재가 <= 목표가
+ *   (탐구생활의 목표가는 매수 가능 가격이므로, 목표가 이하이면 항상 신호로 판정)
+ * 반환: { hasSignal, signalType: 'date'|'price'|'both'|null, targetDate, targetPrice }
  */
-
 function computeSignalStatus(row, cols) {
     const todayStr = getLocalDateStr();
-    const nowMs = Date.now();
-    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const tdCol = cols.find(c => String(c).includes('목표일') || c === 'Unnamed: 8');
     const tpCol = cols.find(c => String(c).includes('목표가') || c === 'Unnamed: 9' || c === 'Unnamed: 10');
@@ -4903,41 +4817,11 @@ function computeSignalStatus(row, cols) {
         dateSignal = true;
     }
 
-    // 목표가 신호: 최근 1주일 내 목표가 이하로 진입했는지 여부
+    // 목표가 신호: 모바일과 동일하게 현재가가 목표가 이하이면 신호 발생
     if (targetPrice > 0 && stockName) {
-        const currentPrice = window._investigationPrices[stockName];
-        let tracker = window._priceCrossTracker[stockName];
-
-        if (currentPrice && currentPrice > 0) {
-            // 목표가는 매수 가능 가격이므로 현재가가 목표가 이하인 상태를 신호 구간으로 본다.
-            const newState = currentPrice <= targetPrice ? 'below' : 'above';
-
-            if (!tracker || tracker.targetPrice !== targetPrice) {
-                // 첫 진입 또는 목표가 변경 시 이미 목표가 이하라면 즉시 신호로 포착하고 7일간 유지
-                const crossedAt = newState === 'below' ? new Date().toISOString() : null;
-                window._priceCrossTracker[stockName] = {
-                    state: newState,
-                    crossedAt,
-                    targetPrice: targetPrice
-                };
-                _savePriceCrossTracker();
-                priceSignal = newState === 'below';
-            } else if (tracker.state !== newState) {
-                // 목표가 위에서 아래로 진입한 경우에만 매수 신호를 발생시킨다.
-                window._priceCrossTracker[stockName] = {
-                    state: newState,
-                    crossedAt: newState === 'below' ? new Date().toISOString() : null,
-                    targetPrice: targetPrice
-                };
-                _savePriceCrossTracker();
-                priceSignal = newState === 'below';
-            } else if (tracker.state === 'below' && tracker.crossedAt) {
-                // 목표가 이하 상태를 유지하는 동안에는 진입 후 7일까지만 신호를 유지한다.
-                const crossedMs = new Date(tracker.crossedAt).getTime();
-                if (nowMs - crossedMs <= SEVEN_DAYS_MS) {
-                    priceSignal = true;
-                }
-            }
+        const currentPrice = Number(window._investigationPrices[stockName]);
+        if (currentPrice && currentPrice > 0 && currentPrice <= targetPrice) {
+            priceSignal = true;
         }
     }
 
@@ -5117,12 +5001,6 @@ async function fetchInvestigationPrices(force = false) {
             if (data.success || Object.keys(fetchedPrices).length > 0) {
                 // 서버/정적/실시간 중 확인된 값만 갱신하고, 빈 응답으로 캐시를 비우지 않는다.
                 window._investigationPrices = { ...window._investigationPrices, ...fetchedPrices };
-                for (const name of uniqueNames) {
-                    if (!Object.prototype.hasOwnProperty.call(fetchedPrices, name)) {
-                        delete window._priceCrossTracker[name];
-                    }
-                }
-                _savePriceCrossTracker();
                 // localStorage에도 저장 (다음 방문 시 빠른 로드)
                 try {
                     localStorage.setItem('investigationPrices', JSON.stringify({

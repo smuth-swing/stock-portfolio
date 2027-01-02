@@ -86,23 +86,25 @@ test('getLocalDateStr: 로컬 날짜 포맷(YYYY-MM-DD) 정확성 검증', () =>
     assert.equal(sandbox.getLocalDateStr(d), '2026-12-25');
 });
 
-test('computeSignalStatus: 초기 진입 시 이미 목표가 이하인 종목도 즉시 포착하고 7일간 유지', () => {
+test('computeSignalStatus: 모바일과 동일하게 현재가가 목표가 이하이면 즉시 신호 포착 (목표가 초과 시 미포착)', () => {
     const { sandbox } = loadSignalFunctions();
     const cols = ['번호', '종목명', '목표일', '목표가'];
-    const row = { 번호: 1, 종목명: '삼성전자', 목표일: '', 목표가: '70,000' };
+    const row = { 번호: 1, 종목명: '이노션', 목표일: '', 목표가: '18,000' };
 
-    sandbox.window._investigationPrices = { 삼성전자: 68000 };
-    sandbox.window._priceCrossTracker = {};
+    sandbox.window._investigationPrices = { 이노션: 17000 };
+    const sigBelow = sandbox.computeSignalStatus(row, cols);
+    assert.equal(sigBelow.hasSignal, true);
+    assert.equal(sigBelow.signalType, 'price');
 
-    const sig1 = sandbox.computeSignalStatus(row, cols);
-    assert.equal(sig1.hasSignal, true);
-    assert.equal(sig1.signalType, 'price');
-    assert.ok(sandbox.window._priceCrossTracker['삼성전자'].crossedAt);
+    sandbox.window._investigationPrices = { 이노션: 18000 };
+    const sigEqual = sandbox.computeSignalStatus(row, cols);
+    assert.equal(sigEqual.hasSignal, true);
+    assert.equal(sigEqual.signalType, 'price');
 
-    const eightDaysAgo = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
-    sandbox.window._priceCrossTracker['삼성전자'].crossedAt = eightDaysAgo;
-    const sigExpired = sandbox.computeSignalStatus(row, cols);
-    assert.equal(sigExpired.hasSignal, false);
+    sandbox.window._investigationPrices = { 이노션: 19000 };
+    const sigAbove = sandbox.computeSignalStatus(row, cols);
+    assert.equal(sigAbove.hasSignal, false);
+    assert.equal(sigAbove.signalType, null);
 });
 
 test('computeSignalStatus: 취소선(~~종목명~~) 종목은 목표가/목표일 도달해도 신호 제외', () => {
